@@ -1,0 +1,6 @@
+name: SelfCodedPlugin1
+version: '${project.version}'
+main: com.example.selfcodedplugin1.SelfCodedPlugin1
+api-version: 1.19
+description: A Minecraft 1.19.3 Paper plugin
+author: Wolfdrache
