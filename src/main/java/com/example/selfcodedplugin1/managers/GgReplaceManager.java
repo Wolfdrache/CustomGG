@@ -1,54 +1,28 @@
 package com.example.selfcodedplugin1.managers;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class GgReplaceManager {
-    private class PlayerReplaceText{
-        public UUID uuid;
-        public String newText;
-        public PlayerReplaceText(UUID uuid, String newText) {
-            this.uuid = uuid;
-            this.newText = newText;
-        }
-    }
-    private List<PlayerReplaceText> playerReplaceGgTexts = new ArrayList<>();
-    private List<PlayerReplaceText> playerReplaceBgTexts = new ArrayList<>();
+    private final Map<UUID, String> playerReplaceGgTexts = new ConcurrentHashMap<>();
+    private final Map<UUID, String> playerReplaceBgTexts = new ConcurrentHashMap<>();
 
-    public String replaceGg(UUID uuid, String replaceText){
-        foreach (prt in playerReplaceGgTexts){
-            if (prt.uuid.equals(uuid)){
-                prt.newText = replaceText;
-                return replaceText;
-            }
-        }
-        playerReplaceGgTexts.add(new PlayerReplaceText(uuid, replaceText));
-        return replaceText;
-    }
-    
-    public String replaceBg(UUID uuid, String replaceText){
-        foreach (prt in playerReplaceBgTexts){
-            if (prt.uuid.equals(uuid)){
-                prt.newText = replaceText;
-                return replaceText;
-            }
-        }
-        playerReplaceBgTexts.add(new PlayerReplaceText(uuid, replaceText));
+    public String replaceGg(UUID uuid, String replaceText) {
+        playerReplaceGgTexts.put(uuid, replaceText);
         return replaceText;
     }
 
-    public String getGgReplace(UUID uuid){
-        foreach (prt in playerReplaceGgTexts){
-            if (prt.uuid.equals(uuid)){
-                return prt.newText;
-            }
-        }
-        return "gg";
+    public String replaceBg(UUID uuid, String replaceText) {
+        playerReplaceBgTexts.put(uuid, replaceText);
+        return replaceText;
     }
 
-    public String getBgReplace(UUID uuid){
-        foreach (prt in playerReplaceBgTexts){
-            if (prt.uuid.equals(uuid)){
-                return prt.newText;
-            }
-        }
-        return "bg";
+    public String getGgReplace(UUID uuid) {
+        return playerReplaceGgTexts.getOrDefault(uuid, "gg");
+    }
+
+    public String getBgReplace(UUID uuid) {
+        return playerReplaceBgTexts.getOrDefault(uuid, "bg");
     }
 }

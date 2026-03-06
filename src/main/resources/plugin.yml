@@ -4,3 +4,10 @@ main: com.example.selfcodedplugin1.SelfCodedPlugin1
 api-version: 1.19
 description: A Minecraft 1.19.3 Paper plugin
 author: Wolfdrache
+commands:
+  gg:
+    description: Sets a text to replace the default "gg" message
+    usage: /gg <message>
+  bg:
+    description: Sets a text to replace the default "bg" message
+    usage: /bg <message>

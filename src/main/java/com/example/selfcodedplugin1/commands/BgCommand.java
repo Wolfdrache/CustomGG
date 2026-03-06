@@ -4,6 +4,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import java.util.UUID;
 
 import com.example.selfcodedplugin1.managers.GgReplaceManager;
 
@@ -23,6 +24,7 @@ public class BgCommand implements CommandExecutor {
         }
 
         Player player = (Player) sender;
+        UUID playerUUID = player.getUniqueId();
 
         if (args.length == 0) {
             player.sendMessage("Usage: /bg <message>");
@@ -30,8 +32,8 @@ public class BgCommand implements CommandExecutor {
         }
 
         String message = String.join(" ", args);
-        String replacedMessage = ggReplaceManager.replaceBg(message);
-        player.sendMessage($"Your 'bg' message is now {replacedMessage}");
+        String replacedMessage = ggReplaceManager.replaceBg(playerUUID, message);
+        player.sendMessage("Your 'bg' message is now " + replacedMessage);
 
         return true;
     }

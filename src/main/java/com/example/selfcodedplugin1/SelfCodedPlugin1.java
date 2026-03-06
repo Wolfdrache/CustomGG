@@ -17,7 +17,7 @@ public final class SelfCodedPlugin1 extends JavaPlugin {
     public void onEnable() {
         this.ggReplacementManager = new GgReplacementManager();
 
-        getServer().getPluginManager().registerListener(this, new MsgListener());
+        getServer().getPluginManager().registerListener(this, new MsgListener(ggReplacementManager));
 
         getCommand("gg").setExecutor(new GgCommand(ggReplacementManager));
         getCommand("bg").setExecutor(new BgCommand(ggReplacementManager));
