@@ -1,5 +1,6 @@
 package com.example.customggbg.commands;
 
+import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -32,7 +33,7 @@ public class OwnBgCommand implements CommandExecutor {
 
         String customMessage = String.join(" ", args);
         ggReplaceManager.replaceBg(playerUUID, customMessage);
-        sender.sendMessage("Your custom BG message has been set to: " + customMessage);
+        sender.sendMessage("Your custom BG message has been set to: " + ChatColor.translateAlternateColorCodes('&', customMessage));
         return true;
     }
 }

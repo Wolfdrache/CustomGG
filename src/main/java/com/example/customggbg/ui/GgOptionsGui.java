@@ -2,6 +2,7 @@ package com.example.customggbg.ui;
 
 import com.example.customggbg.managers.GgReplaceManager;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.Material;
 import org.bukkit.inventory.Inventory;
@@ -20,12 +21,22 @@ public class GgOptionsGui implements Listener {
     }
 
     public void open(Player player){
-        Inventory gui = Bukkit.createInventory(null, 9, "GG Options");
+        Inventory gui = Bukkit.createInventory(null, 27, "GG Options");
         gui.setItem(0, createOptionItem("gg", Material.PAPER));
         gui.setItem(1, createOptionItem("ggs", Material.PAPER));
         gui.setItem(2, createOptionItem("gg wp", Material.PAPER));
         gui.setItem(3, createOptionItem("good game", Material.PAPER));
         gui.setItem(4, createOptionItem("good game, well played", Material.PAPER));
+        
+        // Colored variants
+        gui.setItem(9, createOptionItem("&agg", Material.LIME_CONCRETE));
+        gui.setItem(10, createOptionItem("&bgg", Material.CYAN_CONCRETE));
+        gui.setItem(11, createOptionItem("&6gg", Material.ORANGE_CONCRETE));
+        gui.setItem(12, createOptionItem("&egood game", Material.YELLOW_CONCRETE));
+        gui.setItem(13, createOptionItem("&awell played", Material.LIME_CONCRETE));
+        gui.setItem(14, createOptionItem("&9gg", Material.BLUE_CONCRETE));
+        gui.setItem(15, createOptionItem("&dgg wp", Material.MAGENTA_CONCRETE));
+        
         player.openInventory(gui);
     }
 
@@ -49,7 +60,7 @@ public class GgOptionsGui implements Listener {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(name);
+            meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', name));
             item.setItemMeta(meta);
         }
         return item;

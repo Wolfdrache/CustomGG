@@ -2,6 +2,7 @@ package com.example.customggbg.ui;
 
 import com.example.customggbg.managers.GgReplaceManager;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.Material;
 import org.bukkit.inventory.Inventory;
@@ -20,12 +21,22 @@ public class BgOptionsGui implements Listener {
     }
 
     public void open(Player player){
-        Inventory gui = Bukkit.createInventory(null, 9, "BG Options");
+        Inventory gui = Bukkit.createInventory(null, 27, "BG Options");
         gui.setItem(0, createOptionItem("bg", Material.PAPER));
         gui.setItem(1, createOptionItem("bgs", Material.PAPER));
         gui.setItem(2, createOptionItem("undeserved", Material.PAPER));
         gui.setItem(3, createOptionItem("bad game", Material.PAPER));
         gui.setItem(4, createOptionItem("bad game, undeserved", Material.PAPER));
+        
+        // Colored variants
+        gui.setItem(9, createOptionItem("&cbg", Material.RED_CONCRETE));
+        gui.setItem(10, createOptionItem("&4bad game", Material.DARK_RED_CONCRETE));
+        gui.setItem(11, createOptionItem("&cundeserved", Material.RED_CONCRETE));
+        gui.setItem(12, createOptionItem("&6oof", Material.ORANGE_CONCRETE));
+        gui.setItem(13, createOptionItem("&crip", Material.RED_CONCRETE));
+        gui.setItem(14, createOptionItem("&8gg", Material.DARK_GRAY_CONCRETE));
+        gui.setItem(15, createOptionItem("&4F", Material.DARK_RED_CONCRETE));
+        
         player.openInventory(gui);
     }
 
@@ -49,7 +60,7 @@ public class BgOptionsGui implements Listener {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(name);
+            meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', name));
             item.setItemMeta(meta);
         }
         return item;
