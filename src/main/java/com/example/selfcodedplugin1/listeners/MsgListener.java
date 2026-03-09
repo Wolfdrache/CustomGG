@@ -18,10 +18,10 @@ public class MsgListener implements Listener {
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         UUID playerId = event.getPlayer().getUniqueId();
         String message = event.getMessage().toLowerCase().trim();
-        if (message == "gg") {
+        if (message.equals("gg")) {
             event.setMessage(ggReplaceManager.getGgReplace(playerId));
         }
-        if (message == "bg") {
+        if (message.equals("bg")) {
             event.setMessage(ggReplaceManager.getBgReplace(playerId));
         }
     }
