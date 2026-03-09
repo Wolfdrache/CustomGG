@@ -30,12 +30,12 @@ public class BgOptionsGui implements Listener {
         
         // Colored variants
         gui.setItem(9, createOptionItem("&cbg", Material.RED_CONCRETE));
-        gui.setItem(10, createOptionItem("&4bad game", Material.DARK_RED_CONCRETE));
+        gui.setItem(10, createOptionItem("&4bad game", Material.RED_CONCRETE));
         gui.setItem(11, createOptionItem("&cundeserved", Material.RED_CONCRETE));
         gui.setItem(12, createOptionItem("&6oof", Material.ORANGE_CONCRETE));
         gui.setItem(13, createOptionItem("&crip", Material.RED_CONCRETE));
-        gui.setItem(14, createOptionItem("&8gg", Material.DARK_GRAY_CONCRETE));
-        gui.setItem(15, createOptionItem("&4F", Material.DARK_RED_CONCRETE));
+        gui.setItem(14, createOptionItem("&8gg", Material.GRAY_CONCRETE));
+        gui.setItem(15, createOptionItem("&4F", Material.RED_CONCRETE));
         
         player.openInventory(gui);
     }
