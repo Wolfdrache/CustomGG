@@ -19,6 +19,9 @@ commands:
     description: Sets a custom text to replace the default "bg" message
     usage: /ownbg <text>
     permissions: customggbg.ownggbg
+  anvilgg:
+    description: Opens an anvil GUI to set a custom text to replace the default "gg" message
+    usage: /anvilgg
 
 permissions:
   customggbg.ownggbg:
