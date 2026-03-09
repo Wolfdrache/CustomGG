@@ -28,8 +28,8 @@ public final class CustomGgBg extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
 
-        getCommand("gg").setExecutor(new GgCommand(ggReplaceManager, ggOptionsGui));
-        getCommand("bg").setExecutor(new BgCommand(ggReplaceManager, bgOptionsGui));
+        getCommand("gg").setExecutor(new GgCommand(ggOptionsGui));
+        getCommand("bg").setExecutor(new BgCommand(bgOptionsGui));
         getCommand("owngg").setExecutor(new OwnGgCommand(ggReplaceManager));
         getCommand("ownbg").setExecutor(new OwnBgCommand(ggReplaceManager));
 
