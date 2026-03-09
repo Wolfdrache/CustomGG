@@ -7,13 +7,16 @@ import org.bukkit.entity.Player;
 import java.util.UUID;
 
 import com.example.customggbg.managers.GgReplaceManager;
+import com.example.customggbg.ui.BgOptionsGui;
 
 public class BgCommand implements CommandExecutor {
 
     private final GgReplaceManager ggReplaceManager;
+    private final BgOptionsGui bgOptionsGui;
 
-    public BgCommand(GgReplaceManager ggReplaceManager) {
+    public BgCommand(GgReplaceManager ggReplaceManager, BgOptionsGui bgOptionsGui) {
         this.ggReplaceManager = ggReplaceManager;
+        this.bgOptionsGui = bgOptionsGui;
     }
 
     @Override
@@ -27,7 +30,7 @@ public class BgCommand implements CommandExecutor {
         UUID playerUUID = player.getUniqueId();
 
         if (args.length == 0) {
-            player.sendMessage("Usage: /bg <message>");
+            bgOptionsGui.open(player);
             return true;
         }
 
