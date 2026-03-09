@@ -1,6 +1,6 @@
-package .com.example.customggbg.ui;
+package com.example.customggbg.ui;
 
-import com.example.customggbg.manager.GgReplaceManager;
+import com.example.customggbg.managers.GgReplaceManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.Material;
@@ -8,6 +8,9 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.event.Listener;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import java.util.UUID;
 
 public class GgOptionsGui implements Listener {
     private final GgReplaceManager ggReplaceManager;

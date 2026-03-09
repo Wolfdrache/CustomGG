@@ -21,8 +21,8 @@ public final class CustomGgBg extends JavaPlugin {
     @Override
     public void onEnable() {
         this.ggReplacementManager = new GgReplaceManager();
-        this.ggOptionsGui = new GgOptionsGui(this, ggReplacementManager);
-        this.bgOptionsGui = new BgOptionsGui(this, ggReplacementManager);
+        this.ggOptionsGui = new GgOptionsGui(ggReplacementManager);
+        this.bgOptionsGui = new BgOptionsGui(ggReplacementManager);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplacementManager), this);
 

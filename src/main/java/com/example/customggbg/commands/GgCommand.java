@@ -30,7 +30,7 @@ public class GgCommand implements CommandExecutor {
         UUID playerUUID = player.getUniqueId();
 
         if (args.length == 0) {
-            ggReplaceGUI.open(player);
+            ggOptionsGui.open(player);
             return true;
         }
 
