@@ -6,8 +6,21 @@ description: A Minecraft 1.19.3 Paper plugin
 author: Wolfdrache
 commands:
   gg:
-    description: Sets a text to replace the default "gg" message
-    usage: /gg <message> | /gg
+    description: opens a GUI to set a text to replace the default "gg" message
+    usage: /gg
   bg:
-    description: Sets a text to replace the default "bg" message
-    usage: /bg <message> | /bg
+    description: opens a GUI to set a text to replace the default "bg" message
+    usage: /bg
+  owngg:
+    description: Sets a custom text to replace the default "gg" message
+    usage: /owngg <text>
+    permissions: customggbg.ownggbg
+  ownbg:
+    description: Sets a custom text to replace the default "bg" message
+    usage: /ownbg <text>
+    permissions: customggbg.ownggbg
+
+permissions:
+  customggbg.ownggbg:
+    description: Allows players to set their own custom gg and bg messages
+    default: op

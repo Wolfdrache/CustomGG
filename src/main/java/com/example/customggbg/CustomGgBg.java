@@ -6,6 +6,8 @@ import com.example.customggbg.listeners.MsgListener;
 
 import com.example.customggbg.commands.GgCommand;
 import com.example.customggbg.commands.BgCommand;
+import com.example.customggbg.commands.OwnGgCommand;
+import com.example.customggbg.commands.OwnBgCommand;
 
 import com.example.customggbg.managers.GgReplaceManager;
 
@@ -14,20 +16,22 @@ import com.example.customggbg.ui.BgOptionsGui;
 
 public final class CustomGgBg extends JavaPlugin {
 
-    private GgReplaceManager ggReplacementManager;
+    private GgReplaceManager ggReplaceManager;
     private GgOptionsGui ggOptionsGui;
     private BgOptionsGui bgOptionsGui;
 
     @Override
     public void onEnable() {
-        this.ggReplacementManager = new GgReplaceManager();
-        this.ggOptionsGui = new GgOptionsGui(ggReplacementManager);
-        this.bgOptionsGui = new BgOptionsGui(ggReplacementManager);
+        this.ggReplaceManager = new GgReplaceManager();
+        this.ggOptionsGui = new GgOptionsGui(ggReplaceManager);
+        this.bgOptionsGui = new BgOptionsGui(ggReplaceManager);
 
-        getServer().getPluginManager().registerEvents(new MsgListener(ggReplacementManager), this);
+        getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
 
-        getCommand("gg").setExecutor(new GgCommand(ggReplacementManager, ggOptionsGui));
-        getCommand("bg").setExecutor(new BgCommand(ggReplacementManager, bgOptionsGui));
+        getCommand("gg").setExecutor(new GgCommand(ggReplaceManager, ggOptionsGui));
+        getCommand("bg").setExecutor(new BgCommand(ggReplaceManager, bgOptionsGui));
+        getCommand("owngg").setExecutor(new OwnGgCommand(ggReplaceManager));
+        getCommand("ownbg").setExecutor(new OwnBgCommand(ggReplaceManager));
 
 
         getLogger().info("CustomGgBg has been enabled!");
