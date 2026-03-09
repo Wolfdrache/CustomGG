@@ -24,6 +24,11 @@ public class OwnBgCommand implements CommandExecutor {
         }
 
         Player player = (Player) sender;
+        
+        if (!player.hasPermission("customggbg.ownggbg")) {
+        player.sendMessage(ChatColor.RED + "You don't have permission to use this command.");
+        return true;
+    }
         UUID playerUUID = player.getUniqueId();
 
         if (args.length == 0){
