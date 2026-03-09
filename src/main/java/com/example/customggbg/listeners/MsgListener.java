@@ -1,11 +1,11 @@
-package com.example.selfcodedplugin1.listeners;
+package com.example.customggbg.listeners;
 
 import java.util.UUID;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 
-import com.example.selfcodedplugin1.managers.GgReplaceManager;
+import com.example.customggbg.managers.GgReplaceManager;
 
 public class MsgListener implements Listener {
     private final GgReplaceManager ggReplaceManager;

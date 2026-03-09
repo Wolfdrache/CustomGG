@@ -1,4 +1,4 @@
-# SelfCodedPlugin1
+# CustomGgBg
 
 A Minecraft 1.19.3 Paper plugin built with Maven and Java 17.
 

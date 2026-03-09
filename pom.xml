@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.example</groupId>
-    <artifactId>SelfCodedPlugin1</artifactId>
+    <artifactId>CustomGgBg</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>SelfCodedPlugin1</name>
+    <name>CustomGgBg</name>
     <description>A Minecraft 1.19.3 Paper plugin</description>
 
     <properties>

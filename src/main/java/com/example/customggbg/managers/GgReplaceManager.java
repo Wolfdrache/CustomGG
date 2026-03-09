@@ -1,4 +1,4 @@
-package com.example.selfcodedplugin1.managers;
+package com.example.customggbg.managers;
 
 import java.util.Map;
 import java.util.UUID;
