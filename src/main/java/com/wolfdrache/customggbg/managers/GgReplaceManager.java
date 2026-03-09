@@ -1,4 +1,4 @@
-package com.example.customggbg.managers;
+package com.wolfdrache.customggbg.managers;
 
 import java.util.Map;
 import java.util.UUID;

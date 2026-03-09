@@ -1,18 +1,18 @@
-package com.example.customggbg.commands;
+package com.wolfdrache.customggbg.commands;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import com.example.customggbg.ui.BgOptionsGui;
+import com.wolfdrache.customggbg.ui.GgOptionsGui;
 
-public class BgCommand implements CommandExecutor {
+public class GgCommand implements CommandExecutor {
 
-    private final BgOptionsGui bgOptionsGui;
+    private final GgOptionsGui ggOptionsGui;
 
-    public BgCommand(BgOptionsGui bgOptionsGui) {
-        this.bgOptionsGui = bgOptionsGui;
+    public GgCommand(GgOptionsGui ggOptionsGui) {
+        this.ggOptionsGui = ggOptionsGui;
     }
 
     @Override
@@ -25,7 +25,7 @@ public class BgCommand implements CommandExecutor {
         Player player = (Player) sender;
 
         if (args.length == 0) {
-            bgOptionsGui.open(player);
+            ggOptionsGui.open(player);
             return true;
         }
         return true;

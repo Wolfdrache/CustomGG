@@ -1,6 +1,6 @@
 name: CustomGgBg
 version: '${project.version}'
-main: com.example.customggbg.CustomGgBg
+main: com.wolfdrache.customggbg.CustomGgBg
 api-version: 1.19
 description: A Minecraft 1.19.3 Paper plugin
 author: Wolfdrache

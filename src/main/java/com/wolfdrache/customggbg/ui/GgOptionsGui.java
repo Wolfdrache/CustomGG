@@ -1,6 +1,6 @@
-package com.example.customggbg.ui;
+package com.wolfdrache.customggbg.ui;
 
-import com.example.customggbg.managers.GgReplaceManager;
+import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;

@@ -1,18 +1,18 @@
-package com.example.customggbg;
+package com.wolfdrache.customggbg;
 
 import org.bukkit.plugin.java.JavaPlugin;
 
-import com.example.customggbg.listeners.MsgListener;
+import com.wolfdrache.customggbg.listeners.MsgListener;
 
-import com.example.customggbg.commands.GgCommand;
-import com.example.customggbg.commands.BgCommand;
-import com.example.customggbg.commands.OwnGgCommand;
-import com.example.customggbg.commands.OwnBgCommand;
+import com.wolfdrache.customggbg.commands.GgCommand;
+import com.wolfdrache.customggbg.commands.BgCommand;
+import com.wolfdrache.customggbg.commands.OwnGgCommand;
+import com.wolfdrache.customggbg.commands.OwnBgCommand;
 
-import com.example.customggbg.managers.GgReplaceManager;
+import com.wolfdrache.customggbg.managers.GgReplaceManager;
 
-import com.example.customggbg.ui.GgOptionsGui;
-import com.example.customggbg.ui.BgOptionsGui;
+import com.wolfdrache.customggbg.ui.GgOptionsGui;
+import com.wolfdrache.customggbg.ui.BgOptionsGui;
 
 public final class CustomGgBg extends JavaPlugin {
 

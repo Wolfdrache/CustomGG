@@ -1,4 +1,4 @@
-package com.example.customggbg.commands;
+package com.wolfdrache.customggbg.commands;
 
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -7,7 +7,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import java.util.UUID;
 
-import com.example.customggbg.managers.GgReplaceManager;
+import com.wolfdrache.customggbg.managers.GgReplaceManager;
 
 public class OwnBgCommand implements CommandExecutor {
     private final GgReplaceManager ggReplaceManager;
