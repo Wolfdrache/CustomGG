@@ -8,12 +8,15 @@ import org.bukkit.entity.Player;
 import java.util.UUID;
 
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
+import com.wolfdrache.customggbg.ui.OwnBgGui;
 
 public class OwnBgCommand implements CommandExecutor {
     private final GgReplaceManager ggReplaceManager;
+    private final OwnBgGui ownBgGui;
 
-    public OwnBgCommand(GgReplaceManager ggReplaceManager) {
+    public OwnBgCommand(GgReplaceManager ggReplaceManager, OwnBgGui ownBgGui) {
         this.ggReplaceManager = ggReplaceManager;
+        this.ownBgGui = ownBgGui;
     }
 
     @Override
@@ -32,7 +35,7 @@ public class OwnBgCommand implements CommandExecutor {
         UUID playerUUID = player.getUniqueId();
 
         if (args.length == 0){
-            sender.sendMessage("Usage: /ownbg <custom message>");
+            ownBgGui.open(player);
             return true;
         }
 
