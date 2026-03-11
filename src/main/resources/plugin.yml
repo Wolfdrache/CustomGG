@@ -13,12 +13,12 @@ commands:
     usage: /bg
   owngg:
     description: Sets a custom text to replace the default "gg" message
-    usage: /owngg <text>
-    permissions: customggbg.ownggbg
+    usage: /owngg
+    permission: customggbg.ownggbg
   ownbg:
     description: Sets a custom text to replace the default "bg" message
     usage: /ownbg <text>
-    permissions: customggbg.ownggbg
+    permission: customggbg.ownggbg
 
 permissions:
   customggbg.ownggbg:
