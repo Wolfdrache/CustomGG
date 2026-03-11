@@ -17,7 +17,7 @@ commands:
     permission: customggbg.ownggbg
   ownbg:
     description: Sets a custom text to replace the default "bg" message
-    usage: /ownbg <text> | /ownbg
+    usage: /ownbg
     permission: customggbg.ownggbg
 
 permissions:

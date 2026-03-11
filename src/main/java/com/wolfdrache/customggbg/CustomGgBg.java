@@ -41,7 +41,7 @@ public final class CustomGgBg extends JavaPlugin {
         getCommand("gg").setExecutor(new GgCommand(ggOptionsGui));
         getCommand("bg").setExecutor(new BgCommand(bgOptionsGui));
         getCommand("owngg").setExecutor(new OwnGgCommand(ownGgGui));
-        getCommand("ownbg").setExecutor(new OwnBgCommand(ggReplaceManager, ownBgGui));
+        getCommand("ownbg").setExecutor(new OwnBgCommand(ownBgGui));
 
         getLogger().info("CustomGgBg has been enabled!");
     }

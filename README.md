@@ -17,7 +17,7 @@ CustomGgBg is a Paper plugin for Minecraft 1.19.x that replaces exact chat messa
 | `/gg` | Opens GUI with GG presets. | None |
 | `/bg` | Opens GUI with BG presets. | None |
 | `/owngg` | Opens GUI to set your own GG message. | `customggbg.ownggbg` |
-| `/ownbg` | Opens GUI to set your own BG message. You can also pass text directly: `/ownbg <text>`. | `customggbg.ownggbg` |
+| `/ownbg` | Opens GUI to set your own BG message. | `customggbg.ownggbg` |
 
 ## Permission
 
