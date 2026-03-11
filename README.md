@@ -1,42 +1,56 @@
 # CustomGgBg
 
-A Minecraft 1.19.3 Paper plugin built with Maven and Java 17.
+CustomGgBg is a Paper plugin for Minecraft 1.19.x that replaces exact chat messages `gg` and `bg` with per-player custom text.
 
-## Prerequisites
+## What It Does
 
-- [Java 17 JDK](https://adoptium.net/)
-- [Apache Maven](https://maven.apache.org/download.cgi)
+- Replaces a player's exact `gg` message with their selected custom GG text.
+- Replaces a player's exact `bg` message with their selected custom BG text.
+- Provides preset GUI options for both GG and BG.
+- Provides advanced own-message GUIs (`/owngg`, `/ownbg`) for custom text input.
+- Supports Minecraft color codes using `&` (for example `&a`, `&c`, `&e`).
 
-## VS Code Setup
+## Commands
 
-This project is configured for use in [Visual Studio Code](https://code.visualstudio.com/).
+| Command | Description | Permission |
+| --- | --- | --- |
+| `/gg` | Opens GUI with GG presets. | None |
+| `/bg` | Opens GUI with BG presets. | None |
+| `/owngg` | Opens GUI to set your own GG message. | `customggbg.ownggbg` |
+| `/ownbg` | Opens GUI to set your own BG message. You can also pass text directly: `/ownbg <text>`. | `customggbg.ownggbg` |
 
-### Recommended Extensions
+## Permission
 
-When you open this project in VS Code, you will be prompted to install the recommended extensions:
+- `customggbg.ownggbg`: allows players to use `/owngg` and `/ownbg`.
+- Default: `op`
 
-- **Extension Pack for Java** (`vscjava.vscode-java-pack`) – Provides full Java language support, debugging, testing, and project management.
-- **Maven for Java** (`vscjava.vscode-maven`) – Integrates Maven lifecycle and goals directly into VS Code.
+## Requirements
 
-You can also install them manually from the Extensions view (`Ctrl+Shift+X`) or via the command palette:
+- Java 17 JDK
+- Maven
+- Paper server (API version 1.19)
 
-```
-ext install vscjava.vscode-java-pack
-ext install vscjava.vscode-maven
-```
+## Build
 
-### Opening the Project
-
-1. Open the repository root folder in VS Code (`File → Open Folder`).
-2. VS Code will automatically detect the `pom.xml` and configure the Java project.
-3. Accept any prompts to install recommended extensions.
-
-### Building
-
-Use the Maven sidebar (`Explorer → Maven`) to run goals, or open a terminal and run:
+From the project root:
 
 ```bash
-mvn package
+mvn -B verify
 ```
 
-The compiled plugin JAR will be placed in the `target/` directory.
+Generated plugin jar:
+
+- `target/CustomGgBg-<version>.jar`
+
+## Install On Server
+
+1. Build the project.
+2. Copy the jar from `target/` into your Paper server `plugins/` folder.
+3. Start or restart the server.
+
+## Behavior Notes
+
+- Message replacement is case-insensitive for trigger words (`gg` and `bg`).
+- Replacement only happens when the full trimmed chat message is exactly `gg` or `bg`.
+- If a player has not configured custom text, the default stays `gg` or `bg`.
+- Custom selections are currently in-memory only and are reset on server restart.
