@@ -13,6 +13,7 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.inventory.AnvilInventory;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -23,12 +24,11 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class OwnGgGui implements Listener {
-	private static final String TITLE = "Own GG Text";
 	private static final Map<Integer, ColorButton> COLOR_BUTTONS = new LinkedHashMap<>();
 
 	static {
 		COLOR_BUTTONS.put(0, new ColorButton(Material.LIME_CONCRETE, "&a", "Green (&a)"));
-		COLOR_BUTTONS.put(1, new ColorButton(Material.AQUA_CONCRETE, "&b", "Aqua (&b)"));
+		COLOR_BUTTONS.put(1, new ColorButton(Material.CYAN_CONCRETE, "&b", "Aqua (&b)"));
 		COLOR_BUTTONS.put(2, new ColorButton(Material.RED_CONCRETE, "&c", "Red (&c)"));
 		COLOR_BUTTONS.put(3, new ColorButton(Material.MAGENTA_CONCRETE, "&d", "Light Purple (&d)"));
 		COLOR_BUTTONS.put(4, new ColorButton(Material.YELLOW_CONCRETE, "&e", "Yellow (&e)"));
@@ -47,20 +47,18 @@ public class OwnGgGui implements Listener {
 
 	public void open(Player player) {
 		injectColorButtons(player);
-		Inventory anvilGui = Bukkit.createInventory(player, InventoryType.ANVIL, TITLE);
+		Inventory anvilGui = Bukkit.createInventory(new OwnGgInventoryHolder(), InventoryType.ANVIL);
 		anvilGui.setItem(0, createInputItem());
 		player.openInventory(anvilGui);
 	}
 
 	@EventHandler
 	public void onPrepareAnvil(PrepareAnvilEvent event) {
-		if (!TITLE.equals(event.getView().getTitle())) {
+		if (!isOwnGgInventory(event.getView().getTopInventory())) {
 			return;
 		}
 
-		if (!(event.getInventory() instanceof AnvilInventory anvilInventory)) {
-			return;
-		}
+		AnvilInventory anvilInventory = event.getInventory();
 
 		String renameText = anvilInventory.getRenameText();
 		if (renameText == null || renameText.trim().isEmpty()) {
@@ -79,7 +77,7 @@ public class OwnGgGui implements Listener {
 
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent event) {
-		if (!TITLE.equals(event.getView().getTitle())) {
+		if (!isOwnGgInventory(event.getView().getTopInventory())) {
 			return;
 		}
 
@@ -121,7 +119,7 @@ public class OwnGgGui implements Listener {
 
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event) {
-		if (!TITLE.equals(event.getView().getTitle())) {
+		if (!isOwnGgInventory(event.getView().getTopInventory())) {
 			return;
 		}
 
@@ -130,6 +128,10 @@ public class OwnGgGui implements Listener {
 		}
 
 		restoreInventory(player);
+	}
+
+	private boolean isOwnGgInventory(Inventory inventory) {
+		return inventory != null && inventory.getHolder() instanceof OwnGgInventoryHolder;
 	}
 
 	private ItemStack createInputItem() {
@@ -197,6 +199,13 @@ public class OwnGgGui implements Listener {
 	}
 
 	private record ColorButton(Material material, String code, String label) {
+	}
+
+	private static final class OwnGgInventoryHolder implements InventoryHolder {
+		@Override
+		public Inventory getInventory() {
+			return null;
+		}
 	}
 }
 
