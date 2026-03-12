@@ -7,12 +7,15 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
+import com.wolfdrache.customggbg.ui.OwnBgGui;
 
 public class OwnBgCommand implements CommandExecutor {
     private final GgReplaceManager ggReplaceManager;
+    private final OwnBgGui ownBgGui;
 
-    public OwnBgCommand(GgReplaceManager ggReplaceManager) {
+    public OwnBgCommand(GgReplaceManager ggReplaceManager, OwnBgGui ownBgGui) {
         this.ggReplaceManager = ggReplaceManager;
+        this.ownBgGui = ownBgGui;
     }
 
     @Override
@@ -29,10 +32,11 @@ public class OwnBgCommand implements CommandExecutor {
         return true;
     }
 
-        if (args.length == 0){
-            player.sendMessage(ChatColor.RED + "Usage: /ownggbg <name>");
+        if (args.length == 0) {
+            ownBgGui.open(player);
             return true;
         }
+
         String message = String.join(" ", args);
         ggReplaceManager.replaceBg(player.getUniqueId(), message);
         player.sendMessage(ChatColor.translateAlternateColorCodes('&', "Your custom BG message has been set to: " + message));
