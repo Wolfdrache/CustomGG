@@ -30,7 +30,7 @@ public final class CustomGgBg extends JavaPlugin {
         this.ggOptionsGui = new GgOptionsGui(ggReplaceManager);
         this.bgOptionsGui = new BgOptionsGui(ggReplaceManager);
         this.ownGgGui = new OwnGgGui(ggReplaceManager);
-        this.ownBgGui = new OwnBgGui(ggReplaceManager);
+        this.ownBgGui = new OwnBgGui(ggReplaceManager, this);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
         getServer().getPluginManager().registerEvents(ggOptionsGui, this);

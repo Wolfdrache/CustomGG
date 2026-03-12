@@ -20,6 +20,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -41,6 +42,7 @@ public class OwnGgGui implements Listener {
 
 	private final GgReplaceManager ggReplaceManager;
 	private final Map<UUID, Map<Integer, ItemStack>> storedInventoryItems = new ConcurrentHashMap<>();
+	private final Set<UUID> activeOwnGgSessions = ConcurrentHashMap.newKeySet();
 
 	public OwnGgGui(GgReplaceManager ggReplaceManager) {
 		this.ggReplaceManager = ggReplaceManager;
@@ -52,18 +54,21 @@ public class OwnGgGui implements Listener {
 		Inventory anvilGui = Bukkit.createInventory(holder, InventoryType.ANVIL);
 		holder.setInventory(anvilGui);
 		anvilGui.setItem(0, createInputItem());
+		activeOwnGgSessions.add(player.getUniqueId());
 		player.openInventory(anvilGui);
 	}
 
 	@EventHandler
 	public void onPrepareAnvil(PrepareAnvilEvent event) {
-		if (!isOwnGgInventory(event.getView().getTopInventory())) {
+		UUID playerId = event.getView().getPlayer().getUniqueId();
+		if (!isOwnGgInventory(event.getView().getTopInventory(), playerId)) {
 			return;
 		}
 
 		AnvilInventory anvilInventory = event.getInventory();
 
 		String renameText = anvilInventory.getRenameText();
+		anvilInventory.setRepairCost(0);
 		if (renameText == null || renameText.trim().isEmpty()) {
 			event.setResult(null);
 			return;
@@ -80,11 +85,11 @@ public class OwnGgGui implements Listener {
 
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent event) {
-		if (!isOwnGgInventory(event.getView().getTopInventory())) {
+		if (!(event.getWhoClicked() instanceof Player player)) {
 			return;
 		}
 
-		if (!(event.getWhoClicked() instanceof Player player)) {
+		if (!isOwnGgInventory(event.getView().getTopInventory(), player.getUniqueId())) {
 			return;
 		}
 
@@ -122,19 +127,25 @@ public class OwnGgGui implements Listener {
 
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event) {
-		if (!isOwnGgInventory(event.getView().getTopInventory())) {
-			return;
-		}
-
 		if (!(event.getPlayer() instanceof Player player)) {
 			return;
 		}
 
+		if (!isOwnGgInventory(event.getView().getTopInventory(), player.getUniqueId())) {
+			return;
+		}
+
+		activeOwnGgSessions.remove(player.getUniqueId());
+
 		restoreInventory(player);
 	}
 
-	private boolean isOwnGgInventory(Inventory inventory) {
-		return inventory != null && inventory.getHolder() instanceof OwnGgInventoryHolder;
+	private boolean isOwnGgInventory(Inventory inventory, UUID playerId) {
+		boolean holderMatch = inventory != null && inventory.getHolder() instanceof OwnGgInventoryHolder;
+		boolean sessionMatch = inventory != null
+				&& inventory.getType() == InventoryType.ANVIL
+				&& activeOwnGgSessions.contains(playerId);
+		return holderMatch || sessionMatch;
 	}
 
 	private ItemStack createInputItem() {
