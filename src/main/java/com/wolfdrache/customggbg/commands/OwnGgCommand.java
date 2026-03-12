@@ -6,13 +6,13 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import com.wolfdrache.customggbg.ui.OwnGgGui;
+import com.wolfdrache.customggbg.managers.GgReplaceManager;
 
 public class OwnGgCommand implements CommandExecutor {
-    private final OwnGgGui ownGgGui;
+    private final GgReplaceManager ggReplaceManager;
 
-    public OwnGgCommand(OwnGgGui ownGgGui) {
-        this.ownGgGui = ownGgGui;
+    public OwnGgCommand(GgReplaceManager ggReplaceManager) {
+        this.ggReplaceManager = ggReplaceManager;
     }
 
     @Override
@@ -24,11 +24,16 @@ public class OwnGgCommand implements CommandExecutor {
 
         Player player = (Player) sender;
         if (!player.hasPermission("customggbg.ownggbg")) {
-        player.sendMessage(ChatColor.RED + "You don't have permission to use this command.");
-        return true;
-    }
-
-        ownGgGui.open(player);
+            player.sendMessage(ChatColor.RED + "You don't have permission to use this command.");
+            return true;
+        }
+        if (args.length == 0) {
+            player.sendMessage(ChatColor.RED + "Usage: /owngg <message>");
+            return true;
+        }
+        String message = String.join(" ", args);
+        ggReplaceManager.replaceGg(player.getUniqueId(), message);
+        player.sendMessage(ChatColor.AlternateColorCodes('&', "Your custom GG message has been set to: " + message));
         return true;
     }
 }
