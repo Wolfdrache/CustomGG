@@ -37,7 +37,7 @@ public class OwnBgGui implements Listener{
         String newName = event.getInventory().getRenameText();
         if (newName == null || newName.trim().isEmpty()) return;
 
-        ItemStack result = new ItemStack(Material.NAME_TAG);
+        ItemStack result = new ItemStack(Material.PAPER);
 		ItemMeta meta = result.getItemMeta();
 		if (meta != null) {
 			meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', newName.trim()));
@@ -51,7 +51,7 @@ public class OwnBgGui implements Listener{
         if (event.getInventory().getType() != InventoryType.ANVIL) return;
         if (event.getCurrentItem() == null || event.getCurrentItem().getType() == Material.AIR) return;
 
-        if (event.getCurrentItem().getType() == Material.NAME_TAG) {
+        if (event.getCurrentItem().getType() == Material.PAPER) {
             event.setCancelled(true);
             Player player = (Player) event.getWhoClicked();
             UUID playerId = player.getUniqueId();
