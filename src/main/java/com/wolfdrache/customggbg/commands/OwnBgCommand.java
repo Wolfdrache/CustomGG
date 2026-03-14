@@ -1,13 +1,12 @@
 package com.wolfdrache.customggbg.commands;
 
+import com.wolfdrache.customggbg.managers.GgReplaceManager;
+import com.wolfdrache.customggbg.ui.OwnBgGui;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-
-import com.wolfdrache.customggbg.managers.GgReplaceManager;
-import com.wolfdrache.customggbg.ui.OwnBgGui;
 
 public class OwnBgCommand implements CommandExecutor {
     private final GgReplaceManager ggReplaceManager;

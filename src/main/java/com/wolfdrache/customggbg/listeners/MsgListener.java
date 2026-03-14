@@ -1,12 +1,12 @@
 package com.wolfdrache.customggbg.listeners;
 
-import java.util.UUID;
+import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import org.bukkit.ChatColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 
-import com.wolfdrache.customggbg.managers.GgReplaceManager;
+import java.util.UUID;
 
 public class MsgListener implements Listener {
     private final GgReplaceManager ggReplaceManager;

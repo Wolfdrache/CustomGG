@@ -4,6 +4,8 @@ main: com.wolfdrache.customggbg.CustomGgBg
 api-version: 1.19
 description: A Minecraft 1.19.3 Paper plugin
 author: Wolfdrache
+softdepend:
+  - ProtocolLib
 commands:
   gg:
     description: opens a GUI to set a text to replace the default "gg" message
