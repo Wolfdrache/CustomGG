@@ -11,83 +11,114 @@ import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
-public class OwnBgGui {
+public class OwnBgGui implements Listener {
 
     private final GgReplaceManager ggReplaceManager;
-    private final ProtocolManager protocolManager;
     private final JavaPlugin plugin;
-
-    private static final List<String> COLORS = Arrays.asList(
-            "&c", "&6", "&e", "&a", "&b", "&d"
-    );
-
-    private static final List<String> COLOR_NAMES = Arrays.asList(
-            "Red", "Orange", "Yellow", "Green", "Aqua", "Purple"
-    );
 
     public OwnBgGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin) {
         this.ggReplaceManager = ggReplaceManager;
-        this.protocolManager = ProtocolLibrary.getProtocolManager();
         this.plugin = plugin;
     }
 
     public void open(Player player) {
-        buildGui(player, "");
+        giveColorBlocks(player);
+        buildGui(player, "&l");
     }
 
     private void buildGui(Player player, String initialText) {
         new AnvilGUI.Builder()
                 .onClick((slot, snapshot) -> {
-                    // Only handle output slot
-                    if (slot != AnvilGUI.Slot.OUTPUT) return List.of();
 
-                    String input = snapshot.getText();
-                    if (input == null || input.isEmpty()) {
+                    String text = snapshot.getText();
+                    if (text == null) text = "";
+
+                    ItemStack output = new ItemStack(Material.PAPER);
+                    ItemMeta meta = output.getItemMeta();
+                    meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', text));
+                    output.setItemMeta(meta);
+
+                    if (slot != AnvilGUI.Slot.OUTPUT) {
+                        return List.of();
+                    }
+
+                    if (text.isEmpty()) {
                         snapshot.getPlayer().sendMessage(ChatColor.RED + "Please enter a custom BG message.");
                         return List.of();
                     }
 
-                    UUID playerId = snapshot.getPlayer().getUniqueId();
-                    ggReplaceManager.replaceBg(playerId, ChatColor.translateAlternateColorCodes('&', input));
-                    snapshot.getPlayer().sendMessage(ChatColor.GREEN + "Your custom BG message has been set to: " + ChatColor.translateAlternateColorCodes('&', input));
+                    String colored = ChatColor.translateAlternateColorCodes('&', text);
+
+                    ggReplaceManager.replaceBg(snapshot.getPlayer().getUniqueId(), colored);
+
+                    snapshot.getPlayer().sendMessage(
+                            ChatColor.GREEN + "Your custom BG message has been set to: " +
+                                    ChatColor.translateAlternateColorCodes('&', colored)
+                    );
+
                     return List.of(AnvilGUI.ResponseAction.close());
                 })
-                .preventClose()
+                .itemOutput(new ItemStack(Material.NAME_TAG)) // Output item (can be anything)
                 .text(initialText)
                 .title("Enter your BG text")
                 .plugin(plugin) // Assuming your manager has a getPlugin() method
                 .onClose(state -> {}) // Optional: handle close
                 .open(player);
-
-        // Add color injection via ProtocolLib packets
-        injectColorButtons(player);
     }
 
-    private void injectColorButtons(Player player) {
-        protocolManager.addPacketListener(new PacketAdapter(
-                plugin,
-                ListenerPriority.NORMAL,
-                PacketType.Play.Client.WINDOW_CLICK
-        ) {
-            @Override
-            public void onPacketReceiving(PacketEvent event) {
-                if (!event.getPlayer().equals(player)) return;
+    private void giveColorBlocks(Player player) {
+        addColorBlock(player, Material.RED_WOOL, "&c", ChatColor.RED + "Red");
+        addColorBlock(player, Material.BLUE_WOOL, "&9", ChatColor.BLUE + "Blue");
+        addColorBlock(player, Material.GREEN_WOOL, "&a", ChatColor.GREEN + "Green");
+        addColorBlock(player, Material.YELLOW_WOOL, "&e", ChatColor.YELLOW + "Yellow");
+        addColorBlock(player, Material.BLACK_WOOL, "&0", ChatColor.BLACK + "Black");
+        addColorBlock(player, Material.WHITE_WOOL, "&f", ChatColor.WHITE + "White");
+    }
 
-                // Here you can detect clicks on your "color buttons" in the GUI (slot numbers)
-                int slot = event.getPacket().getIntegers().read(1);
-                if (slot >= 0 && slot < COLORS.size()) {
-                    String currentText = ""; // get current AnvilGUI text (reflection or snapshot)
-                    String newText = currentText + COLORS.get(slot);
-                    // Update AnvilGUI input without reopening using AnvilGUI API
-                    // Note: AnvilGUI 1.10+ supports stateSnapshot.replaceInputText(newText)
-                    // This is conceptual; exact API depends on snapshot reference
-                }
-            }
-        });
+    private void addColorBlock(Player player, Material mat, String code, String name) {
+        ItemStack item = new ItemStack(mat);
+        ItemMeta meta = item.getItemMeta();
+
+        meta.setDisplayName(name);
+        meta.setLore(Arrays.asList(ChatColor.GRAY + "Click to add color code", ChatColor.DARK_GRAY + code));
+
+        item.setItemMeta(meta);
+
+        player.getInventory().addItem(item);
+    }
+
+    @EventHandler
+    public void onClick(InventoryClickEvent event) {
+
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+
+        ItemStack item = event.getCurrentItem();
+        if (item == null || !item.hasItemMeta()) return;
+
+        ItemMeta meta = item.getItemMeta();
+        if (!meta.hasLore()) return;
+
+        List<String> lore = meta.getLore();
+        if (lore.size() < 2) return;
+
+        String code = ChatColor.stripColor(lore.get(1));
+
+        if (!code.startsWith("&")) return;
+
+        event.setCancelled(true);
+
+        String current = ""; // You would store the current anvil text here
+        buildGui(player, current + code);
     }
 }

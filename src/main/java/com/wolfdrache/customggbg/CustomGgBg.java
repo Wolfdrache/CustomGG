@@ -29,22 +29,13 @@ public final class CustomGgBg extends JavaPlugin {
         this.ggOptionsGui = new GgOptionsGui(ggReplaceManager);
         this.bgOptionsGui = new BgOptionsGui(ggReplaceManager);
         this.ownGgGui = new OwnGgGui(ggReplaceManager);
-
-        if (getServer().getPluginManager().isPluginEnabled("ProtocolLib")) {
-            try {
-                this.ownBgGui = new OwnBgGui(ggReplaceManager, this);
-            } catch (Throwable throwable) {
-                getLogger().severe("Failed to initialize OwnBgGui. /ownbg will be unavailable.");
-                getLogger().severe("Cause: " + throwable.getClass().getSimpleName() + " - " + throwable.getMessage());
-            }
-        } else {
-            getLogger().warning("ProtocolLib is not installed or not enabled. /ownbg will be unavailable.");
-        }
+        this.ownBgGui = new OwnBgGui(ggReplaceManager, this);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
         getServer().getPluginManager().registerEvents(ggOptionsGui, this);
         getServer().getPluginManager().registerEvents(bgOptionsGui, this);
         getServer().getPluginManager().registerEvents(ownGgGui, this);
+        getServer().getPluginManager().registerEvents(ownBgGui, this);
 
         registerCommandSafely("gg", new GgCommand(ggOptionsGui));
         registerCommandSafely("bg", new BgCommand(bgOptionsGui));
