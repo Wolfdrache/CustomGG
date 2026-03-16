@@ -76,7 +76,7 @@ public class OwnBgGui implements Listener {
 
                     return List.of(AnvilGUI.ResponseAction.close());
                 })
-                .itemOutput(new ItemStack(Material.NAME_TAG))
+                .itemOutput(CreateOutputItem(initialText))
                 .text(initialText)
                 .title("Enter your BG text")
                 .plugin(plugin)
@@ -84,6 +84,14 @@ public class OwnBgGui implements Listener {
                     currentAnvilText.remove(state.getPlayer().getUniqueId());
                 })
                 .open(player);
+    }
+
+    private ItemStack CreateOutputItem(String text) {
+        ItemStack item = new ItemStack(Material.NAME_TAG);
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', text));
+        item.setItemMeta(meta);
+        return item;
     }
 
     private void giveColorBlocks(Player player) {
