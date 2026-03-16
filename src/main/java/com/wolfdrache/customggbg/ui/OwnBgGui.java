@@ -1,11 +1,5 @@
 package com.wolfdrache.customggbg.ui;
 
-import com.comphenix.protocol.PacketType;
-import com.comphenix.protocol.ProtocolLibrary;
-import com.comphenix.protocol.ProtocolManager;
-import com.comphenix.protocol.events.ListenerPriority;
-import com.comphenix.protocol.events.PacketAdapter;
-import com.comphenix.protocol.events.PacketEvent;
 import net.wesjd.anvilgui.AnvilGUI;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import org.bukkit.ChatColor;
@@ -28,7 +22,6 @@ public class OwnBgGui implements Listener {
 
     private final GgReplaceManager ggReplaceManager;
     private final JavaPlugin plugin;
-    private final Map<UUID, String> currentAnvilText = new HashMap<>();
 
     private final Map<UUID, ItemStack[]> storedInventoryItems = new HashMap<>();
 
@@ -38,8 +31,9 @@ public class OwnBgGui implements Listener {
     }
 
     public void open(Player player) {
-        storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents());
+        storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents().clone());
         player.getInventory().clear();
+
         giveColorBlocks(player);
         buildGui(player, "&l");
     }
@@ -50,13 +44,6 @@ public class OwnBgGui implements Listener {
 
                     String text = snapshot.getText();
                     if (text == null) text = "";
-
-                    currentAnvilText.put(snapshot.getPlayer().getUniqueId(), text);
-
-                    ItemStack output = new ItemStack(Material.PAPER);
-                    ItemMeta meta = output.getItemMeta();
-                    meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', text));
-                    output.setItemMeta(meta);
 
                     if (slot != AnvilGUI.Slot.OUTPUT) {
                         return List.of();
@@ -76,52 +63,61 @@ public class OwnBgGui implements Listener {
                                     ChatColor.translateAlternateColorCodes('&', colored)
                     );
 
-                    currentAnvilText.remove(snapshot.getPlayer().getUniqueId());
+                    restoreInventory(snapshot.getPlayer());
 
                     return List.of(AnvilGUI.ResponseAction.close());
                 })
-                .itemOutput(CreateOutputItem(initialText))
+                .itemOutput(createOutputItem(initialText))
                 .text(initialText)
                 .title("Enter your BG text")
                 .plugin(plugin)
-                .onClose(state -> {
-                    UUID playerId = state.getPlayer().getUniqueId();
-                    currentAnvilText.remove(playerId);
-                    if (storedInventoryItems.containsKey(playerId)) {
-                        state.getPlayer().getInventory().setContents(storedInventoryItems.get(playerId));
-                        storedInventoryItems.remove(playerId);
-                    }
-                })
+                .onClose(state -> restoreInventory(state.getPlayer()))
                 .open(player);
     }
 
-    private ItemStack CreateOutputItem(String text) {
+    private ItemStack createOutputItem(String text) {
         ItemStack item = new ItemStack(Material.NAME_TAG);
         ItemMeta meta = item.getItemMeta();
+
         meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', text));
         item.setItemMeta(meta);
+
         return item;
     }
 
-    private void giveColorBlocks(Player player) {
-        addColorBlock(player, Material.RED_WOOL, "&c", ChatColor.RED + "Red");
-        addColorBlock(player, Material.BLUE_WOOL, "&9", ChatColor.BLUE + "Blue");
-        addColorBlock(player, Material.GREEN_WOOL, "&a", ChatColor.GREEN + "Green");
-        addColorBlock(player, Material.YELLOW_WOOL, "&e", ChatColor.YELLOW + "Yellow");
-        addColorBlock(player, Material.BLACK_WOOL, "&0", ChatColor.BLACK + "Black");
-        addColorBlock(player, Material.WHITE_WOOL, "&f", ChatColor.WHITE + "White");
+    private void restoreInventory(Player player) {
+        UUID id = player.getUniqueId();
+
+        if (storedInventoryItems.containsKey(id)) {
+            player.getInventory().setContents(storedInventoryItems.get(id));
+            storedInventoryItems.remove(id);
+        }
     }
 
-    private void addColorBlock(Player player, Material mat, String code, String name) {
+    private void giveColorBlocks(Player player) {
+
+        // slot numbers can be freely changed
+        addColorBlock(player, 10, Material.RED_WOOL, "&c", ChatColor.RED + "Red");
+        addColorBlock(player, 11, Material.BLUE_WOOL, "&9", ChatColor.BLUE + "Blue");
+        addColorBlock(player, 12, Material.GREEN_WOOL, "&a", ChatColor.GREEN + "Green");
+        addColorBlock(player, 14, Material.YELLOW_WOOL, "&e", ChatColor.YELLOW + "Yellow");
+        addColorBlock(player, 15, Material.BLACK_WOOL, "&0", ChatColor.BLACK + "Black");
+        addColorBlock(player, 16, Material.WHITE_WOOL, "&f", ChatColor.WHITE + "White");
+    }
+
+    private void addColorBlock(Player player, int slot, Material mat, String code, String name) {
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
 
         meta.setDisplayName(name);
-        meta.setLore(Arrays.asList(ChatColor.GRAY + "Click to add color code", ChatColor.DARK_GRAY + code));
+        meta.setLore(Arrays.asList(
+                ChatColor.GRAY + "Color code:",
+                ChatColor.YELLOW + code
+        ));
 
         item.setItemMeta(meta);
 
-        player.getInventory().addItem(item);
+        player.getInventory().setItem(slot, item);
     }
 
     @EventHandler
@@ -129,22 +125,14 @@ public class OwnBgGui implements Listener {
 
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
+        UUID id = player.getUniqueId();
+
+        if (!storedInventoryItems.containsKey(id)) return;
+
         ItemStack item = event.getCurrentItem();
-        if (item == null || !item.hasItemMeta()) return;
+        if (item == null) return;
 
-        ItemMeta meta = item.getItemMeta();
-        if (!meta.hasLore()) return;
-
-        List<String> lore = meta.getLore();
-        if (lore.size() < 2) return;
-
-        String code = ChatColor.stripColor(lore.get(1));
-
-        if (!code.startsWith("&")) return;
-
+        // Prevent moving the color blocks
         event.setCancelled(true);
-
-        String current = currentAnvilText.getOrDefault(player.getUniqueId(), "&l");
-        buildGui(player, current + code);
     }
 }
