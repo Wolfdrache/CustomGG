@@ -21,11 +21,14 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
 
 public class OwnBgGui implements Listener {
 
     private final GgReplaceManager ggReplaceManager;
     private final JavaPlugin plugin;
+    private final Map<UUID, String> currentAnvilText = new HashMap<>();
 
     public OwnBgGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin) {
         this.ggReplaceManager = ggReplaceManager;
@@ -43,6 +46,8 @@ public class OwnBgGui implements Listener {
 
                     String text = snapshot.getText();
                     if (text == null) text = "";
+
+                    currentAnvilText.put(snapshot.getPlayer().getUniqueId(), text);
 
                     ItemStack output = new ItemStack(Material.PAPER);
                     ItemMeta meta = output.getItemMeta();
@@ -67,13 +72,17 @@ public class OwnBgGui implements Listener {
                                     ChatColor.translateAlternateColorCodes('&', colored)
                     );
 
+                    currentAnvilText.remove(snapshot.getPlayer().getUniqueId());
+
                     return List.of(AnvilGUI.ResponseAction.close());
                 })
-                .itemOutput(new ItemStack(Material.NAME_TAG)) // Output item (can be anything)
+                .itemOutput(new ItemStack(Material.NAME_TAG))
                 .text(initialText)
                 .title("Enter your BG text")
-                .plugin(plugin) // Assuming your manager has a getPlugin() method
-                .onClose(state -> {}) // Optional: handle close
+                .plugin(plugin)
+                .onClose(state -> {
+                    currentAnvilText.remove(state.getPlayer().getUniqueId());
+                })
                 .open(player);
     }
 
@@ -118,7 +127,7 @@ public class OwnBgGui implements Listener {
 
         event.setCancelled(true);
 
-        String current = ""; // You would store the current anvil text here
+        String current = currentAnvilText.getOrDefault(player.getUniqueId(), "&l");
         buildGui(player, current + code);
     }
 }
