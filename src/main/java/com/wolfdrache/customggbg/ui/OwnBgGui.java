@@ -30,12 +30,16 @@ public class OwnBgGui implements Listener {
     private final JavaPlugin plugin;
     private final Map<UUID, String> currentAnvilText = new HashMap<>();
 
+    private final Map<UUID, ItemStack[]> storedInventoryItems = new HashMap<>();
+
     public OwnBgGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin) {
         this.ggReplaceManager = ggReplaceManager;
         this.plugin = plugin;
     }
 
     public void open(Player player) {
+        storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents());
+        player.getInventory().clear();
         giveColorBlocks(player);
         buildGui(player, "&l");
     }
@@ -81,7 +85,12 @@ public class OwnBgGui implements Listener {
                 .title("Enter your BG text")
                 .plugin(plugin)
                 .onClose(state -> {
-                    currentAnvilText.remove(state.getPlayer().getUniqueId());
+                    UUID playerId = state.getPlayer().getUniqueId();
+                    currentAnvilText.remove(playerId);
+                    if (storedInventoryItems.containsKey(playerId)) {
+                        state.getPlayer().getInventory().setContents(storedInventoryItems.get(playerId));
+                        storedInventoryItems.remove(playerId);
+                    }
                 })
                 .open(player);
     }
