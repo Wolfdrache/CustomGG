@@ -1,230 +1,182 @@
 package com.wolfdrache.customggbg.ui;
 
+import com.comphenix.protocol.*;
+import com.comphenix.protocol.events.*;
+import net.wesjd.anvilgui.AnvilGUI;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
+
+import org.bukkit.*;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
+import org.bukkit.event.*;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.event.inventory.PrepareAnvilEvent;
-import org.bukkit.inventory.AnvilInventory;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
-import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class OwnGgGui implements Listener {
-	private static final String ENTER_TEXT_PROMPT = ChatColor.RED + "Please enter your custom gg text in the anvil input field.";
-	private static final Map<Integer, ColorButton> COLOR_BUTTONS = new LinkedHashMap<>();
 
-	static {
-		COLOR_BUTTONS.put(0, new ColorButton(Material.LIME_CONCRETE, "&a", "Green (&a)"));
-		COLOR_BUTTONS.put(1, new ColorButton(Material.CYAN_CONCRETE, "&b", "Aqua (&b)"));
-		COLOR_BUTTONS.put(2, new ColorButton(Material.RED_CONCRETE, "&c", "Red (&c)"));
-		COLOR_BUTTONS.put(3, new ColorButton(Material.MAGENTA_CONCRETE, "&d", "Light Purple (&d)"));
-		COLOR_BUTTONS.put(4, new ColorButton(Material.YELLOW_CONCRETE, "&e", "Yellow (&e)"));
-		COLOR_BUTTONS.put(5, new ColorButton(Material.WHITE_CONCRETE, "&f", "White (&f)"));
-		COLOR_BUTTONS.put(6, new ColorButton(Material.BLUE_CONCRETE, "&9", "Blue (&9)"));
-		COLOR_BUTTONS.put(7, new ColorButton(Material.BLACK_CONCRETE, "&0", "Black (&0)"));
-		COLOR_BUTTONS.put(8, new ColorButton(Material.GRAY_CONCRETE, "&7", "Gray (&7)"));
-	}
+    private final GgReplaceManager ggReplaceManager;
+    private final JavaPlugin plugin;
+    private final ProtocolManager protocolManager;
 
-	private final GgReplaceManager ggReplaceManager;
-	private final Map<UUID, Map<Integer, ItemStack>> storedInventoryItems = new ConcurrentHashMap<>();
-	private final Set<UUID> activeOwnGgSessions = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, ItemStack[]> storedInventoryItems = new HashMap<>();
+    private final Map<UUID, String> currentText = new HashMap<>();
+    private final Set<UUID> activeSessions = new HashSet<>();
 
-	public OwnGgGui(GgReplaceManager ggReplaceManager) {
-		this.ggReplaceManager = ggReplaceManager;
-	}
+    public OwnGgGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin) {
+        this.ggReplaceManager = ggReplaceManager;
+        this.plugin = plugin;
+        this.protocolManager = ProtocolLibrary.getProtocolManager();
 
-	public void open(Player player) {
-		injectColorButtons(player);
-		OwnGgInventoryHolder holder = new OwnGgInventoryHolder();
-		Inventory anvilGui = Bukkit.createInventory(holder, InventoryType.ANVIL);
-		holder.setInventory(anvilGui);
-		anvilGui.setItem(0, createInputItem());
-		activeOwnGgSessions.add(player.getUniqueId());
-		player.openInventory(anvilGui);
-	}
+        registerPacketListener();
+    }
 
-	@EventHandler
-	public void onPrepareAnvil(PrepareAnvilEvent event) {
-		UUID playerId = event.getView().getPlayer().getUniqueId();
-		if (!isOwnGgInventory(event.getView().getTopInventory(), playerId)) {
-			return;
-		}
+    public void open(Player player) {
+        storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents().clone());
+        player.getInventory().clear();
 
-		AnvilInventory anvilInventory = event.getInventory();
+        giveColorBlocks(player);
 
-		String renameText = anvilInventory.getRenameText();
-		anvilInventory.setRepairCost(0);
-		if (renameText == null || renameText.trim().isEmpty()) {
-			event.setResult(null);
-			return;
-		}
+        activeSessions.add(player.getUniqueId());
+        currentText.put(player.getUniqueId(), "&l");
 
-		ItemStack result = new ItemStack(Material.NAME_TAG);
-		ItemMeta meta = result.getItemMeta();
-		if (meta != null) {
-			meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', renameText.trim()));
-			result.setItemMeta(meta);
-		}
-		event.setResult(result);
-	}
+        buildGui(player, "&l");
+    }
 
-	@EventHandler
-	public void onInventoryClick(InventoryClickEvent event) {
-		if (!(event.getWhoClicked() instanceof Player player)) {
-			return;
-		}
+    private void buildGui(Player player, String initialText) {
+        new AnvilGUI.Builder()
+                .onClick((slot, snapshot) -> {
 
-		if (!isOwnGgInventory(event.getView().getTopInventory(), player.getUniqueId())) {
-			return;
-		}
+                    if (slot != AnvilGUI.Slot.OUTPUT) return List.of();
 
-		if (!(event.getInventory() instanceof AnvilInventory anvilInventory)) {
-			return;
-		}
+                    String text = currentText.getOrDefault(player.getUniqueId(), "");
 
-		event.setCancelled(true);
+                    if (text.isEmpty()) {
+                        player.sendMessage(ChatColor.GREEN + "Please enter a custom GG message.");
+                        return List.of();
+                    }
 
-		if (event.getClickedInventory() != null
-				&& event.getClickedInventory().getType() == InventoryType.PLAYER
-				&& COLOR_BUTTONS.containsKey(event.getSlot())) {
-			ColorButton button = COLOR_BUTTONS.get(event.getSlot());
-			appendCodeToInput(anvilInventory, button.code());
-			player.sendMessage(ChatColor.GRAY + "Added color code: " + button.code());
-			return;
-		}
+                    String colored = ChatColor.translateAlternateColorCodes('&', text);
 
-		if (event.getRawSlot() != 2) {
-			return;
-		}
+                    ggReplaceManager.replaceGg(player.getUniqueId(), colored);
 
-		String input = anvilInventory.getRenameText();
-		if (input == null || input.trim().isEmpty()) {
-			player.sendMessage(ENTER_TEXT_PROMPT);
-			return;
-		}
+                    player.sendMessage(ChatColor.GREEN + "Set to: " + colored);
 
-		String customMessage = input.trim();
-		UUID playerUUID = player.getUniqueId();
-		ggReplaceManager.replaceGg(playerUUID, customMessage);
-		player.sendMessage("Your custom GG message has been set to: " + ChatColor.translateAlternateColorCodes('&', customMessage));
-		player.closeInventory();
-	}
+                    restoreInventory(player);
+                    activeSessions.remove(player.getUniqueId());
 
-	@EventHandler
-	public void onInventoryClose(InventoryCloseEvent event) {
-		if (!(event.getPlayer() instanceof Player player)) {
-			return;
-		}
+                    return List.of(AnvilGUI.ResponseAction.close());
+                })
+                .itemOutput(createOutputItem(initialText))
+                .text(initialText)
+                .title("Enter your GG text")
+                .plugin(plugin)
+                .onClose(state -> {
+                    restoreInventory(state.getPlayer());
+                    activeSessions.remove(state.getPlayer().getUniqueId());
+                })
+                .open(player);
+    }
 
-		if (!isOwnGgInventory(event.getView().getTopInventory(), player.getUniqueId())) {
-			return;
-		}
+    // 🔥 REAL-TIME INPUT VIA PROTOCOLLIB
+    private void registerPacketListener() {
+        protocolManager.addPacketListener(new PacketAdapter(plugin,
+                ListenerPriority.NORMAL,
+                PacketType.Play.Client.ITEM_NAME) {
 
-		activeOwnGgSessions.remove(player.getUniqueId());
+            @Override
+            public void onPacketReceiving(PacketEvent event) {
+                Player player = event.getPlayer();
+                UUID id = player.getUniqueId();
 
-		restoreInventory(player);
-	}
+                if (!activeSessions.contains(id)) return;
 
-	private boolean isOwnGgInventory(Inventory inventory, UUID playerId) {
-		boolean holderMatch = inventory != null && inventory.getHolder() instanceof OwnGgInventoryHolder;
-		boolean sessionMatch = inventory != null
-				&& inventory.getType() == InventoryType.ANVIL
-				&& activeOwnGgSessions.contains(playerId);
-		return holderMatch || sessionMatch;
-	}
+                String text = event.getPacket().getStrings().read(0);
+                currentText.put(id, text);
 
-	private ItemStack createInputItem() {
-		ItemStack inputItem = new ItemStack(Material.PAPER);
-		ItemMeta meta = inputItem.getItemMeta();
-		if (meta != null) {
-			meta.setDisplayName("");
-			inputItem.setItemMeta(meta);
-		}
-		return inputItem;
-	}
+                Bukkit.getScheduler().runTask(plugin, () -> updateOutput(player, text));
+            }
+        });
+    }
 
-	private void injectColorButtons(Player player) {
-		UUID uuid = player.getUniqueId();
-		if (storedInventoryItems.containsKey(uuid)) {
-			return;
-		}
+    // 🔄 Update output item live
+    private void updateOutput(Player player, String text) {
+        Inventory inv = player.getOpenInventory().getTopInventory();
+        if (inv == null) return;
 
-		Map<Integer, ItemStack> backup = new HashMap<>();
-		for (Map.Entry<Integer, ColorButton> entry : COLOR_BUTTONS.entrySet()) {
-			int slot = entry.getKey();
-			ItemStack existing = player.getInventory().getItem(slot);
-			backup.put(slot, existing == null ? null : existing.clone());
-			player.getInventory().setItem(slot, createColorButtonItem(entry.getValue()));
-		}
-		storedInventoryItems.put(uuid, backup);
-		player.updateInventory();
-	}
+        ItemStack item = createOutputItem(text);
+        inv.setItem(2, item); // output slot
+    }
 
-	private void restoreInventory(Player player) {
-		Map<Integer, ItemStack> backup = storedInventoryItems.remove(player.getUniqueId());
-		if (backup == null) {
-			return;
-		}
+    private ItemStack createOutputItem(String text) {
+        ItemStack item = new ItemStack(Material.NAME_TAG);
+        ItemMeta meta = item.getItemMeta();
 
-		for (Map.Entry<Integer, ItemStack> entry : backup.entrySet()) {
-			int slot = entry.getKey();
-			ItemStack previous = entry.getValue();
-			player.getInventory().setItem(slot, previous == null ? null : previous.clone());
-		}
-		player.updateInventory();
-	}
+        meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', text));
+        item.setItemMeta(meta);
 
-	private void appendCodeToInput(AnvilInventory anvilInventory, String code) {
-		String current = anvilInventory.getRenameText();
-		String next = (current == null ? "" : current) + code;
+        return item;
+    }
 
-		ItemStack input = anvilInventory.getItem(0);
-		if (input == null || input.getType() == Material.AIR) {
-			input = new ItemStack(Material.PAPER);
-		}
+    private void restoreInventory(Player player) {
+        UUID id = player.getUniqueId();
 
-		ItemMeta meta = input.getItemMeta();
-		if (meta != null) {
-			meta.setDisplayName(next);
-			input.setItemMeta(meta);
-		}
-		anvilInventory.setItem(0, input);
-	}
+        if (storedInventoryItems.containsKey(id)) {
+            player.getInventory().setContents(storedInventoryItems.get(id));
+            storedInventoryItems.remove(id);
+        }
+    }
 
-	private ItemStack createColorButtonItem(ColorButton colorButton) {
-		ItemStack item = new ItemStack(colorButton.material());
-		ItemMeta meta = item.getItemMeta();
-		if (meta != null) {
-			meta.setDisplayName(colorButton.label());
-			item.setItemMeta(meta);
-		}
-		return item;
-	}
+    // 🎨 COLOR BLOCKS
+    private void giveColorBlocks(Player player) {
+        addColorBlock(player, 10, Material.RED_WOOL, "&c", ChatColor.RED + "Red");
+        addColorBlock(player, 11, Material.BLUE_WOOL, "&9", ChatColor.BLUE + "Blue");
+        addColorBlock(player, 12, Material.GREEN_WOOL, "&a", ChatColor.GREEN + "Green");
+        addColorBlock(player, 14, Material.YELLOW_WOOL, "&e", ChatColor.YELLOW + "Yellow");
+        addColorBlock(player, 15, Material.BLACK_WOOL, "&0", ChatColor.BLACK + "Black");
+        addColorBlock(player, 16, Material.WHITE_WOOL, "&f", ChatColor.WHITE + "White");
+    }
 
-	private record ColorButton(Material material, String code, String label) {
-	}
+    private void addColorBlock(Player player, int slot, Material mat, String code, String name) {
+        ItemStack item = new ItemStack(mat);
+        ItemMeta meta = item.getItemMeta();
 
-	private static final class OwnGgInventoryHolder implements InventoryHolder {
-		private Inventory inventory;
+        meta.setDisplayName(name);
+        meta.setLore(Arrays.asList(
+                ChatColor.GRAY + "Click to insert:",
+                ChatColor.YELLOW + code
+        ));
 
-		private void setInventory(Inventory inventory) {
-			this.inventory = inventory;
-		}
+        item.setItemMeta(meta);
+        player.getInventory().setItem(slot, item);
+    }
 
-		@Override
-		public Inventory getInventory() {
-			return inventory;
-		}
-	}
+    // 🎯 CLICK HANDLING (insert color codes)
+    @EventHandler
+    public void onClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+
+        UUID id = player.getUniqueId();
+        if (!activeSessions.contains(id)) return;
+
+        event.setCancelled(true);
+
+        ItemStack item = event.getCurrentItem();
+        if (item == null || !item.hasItemMeta()) return;
+
+        List<String> lore = item.getItemMeta().getLore();
+        if (lore == null || lore.size() < 2) return;
+
+        String code = ChatColor.stripColor(lore.get(1));
+
+        // 🔥 append color code to current text
+        String newText = currentText.getOrDefault(id, "") + code;
+        currentText.put(id, newText);
+
+        // update anvil text + output
+        player.closeInventory();
+        buildGui(player, newText);
+    }
 }
