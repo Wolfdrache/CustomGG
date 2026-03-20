@@ -9,3 +9,4 @@
 target/maven-status/*
 target/maven-archiver/pom.properties
 target/classes/plugin.yml
+target/
