@@ -1,11 +1,10 @@
 package com.wolfdrache.customggbg.commands;
 
+import com.wolfdrache.customggbg.ui.GgOptionsGui;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-
-import com.wolfdrache.customggbg.ui.GgOptionsGui;
 
 public class GgCommand implements CommandExecutor {
 
