@@ -175,8 +175,30 @@ public class OwnGgGui implements Listener {
         String newText = currentText.getOrDefault(id, "") + code;
         currentText.put(id, newText);
 
-        // update anvil text + output
-        player.closeInventory();
-        buildGui(player, newText);
+        // 🔥 update anvil input WITHOUT reopening
+        sendRenamePacket(player, newText);
+
+        // 🔄 update output visually
+        updateOutput(player, newText);
+    }
+
+    private void sendRenamePacket(Player player, String text) {
+        PacketContainer packet = protocolManager.createPacket(PacketType.Play.Server.SET_SLOT);
+
+        // slot 0 = input slot
+        ItemStack paper = new ItemStack(Material.PAPER);
+        ItemMeta meta = paper.getItemMeta();
+        meta.setDisplayName(text);
+        paper.setItemMeta(meta);
+
+        packet.getIntegers().write(0, 0); // window id
+        packet.getIntegers().write(1, 0); // slot
+        packet.getItemModifier().write(0, paper);
+
+        try {
+            protocolManager.sendServerPacket(player, packet);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
