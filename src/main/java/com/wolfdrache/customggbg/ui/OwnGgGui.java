@@ -33,16 +33,16 @@ public class OwnGgGui implements Listener {
         registerPacketListener();
     }
 
-    public void open(Player player) {
+    public void open(Player player, String initialText) {
         storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents().clone());
         player.getInventory().clear();
 
         giveColorBlocks(player);
 
         activeSessions.add(player.getUniqueId());
-        currentText.put(player.getUniqueId(), "&l");
+        currentText.put(player.getUniqueId(), initialText);
 
-        buildGui(player, "&l");
+        buildGui(player, initialText);
     }
 
     private void buildGui(Player player, String initialText) {
@@ -62,7 +62,7 @@ public class OwnGgGui implements Listener {
 
                     ggReplaceManager.replaceGg(player.getUniqueId(), colored);
 
-                    player.sendMessage(ChatColor.GREEN + "Set to: " + colored);
+                    player.sendMessage("Set to: " + colored);
 
                     restoreInventory(player);
                     activeSessions.remove(player.getUniqueId());
@@ -131,12 +131,12 @@ public class OwnGgGui implements Listener {
 
     // 🎨 COLOR BLOCKS
     private void giveColorBlocks(Player player) {
-        addColorBlock(player, 10, Material.RED_WOOL, "&c", ChatColor.RED + "Red");
-        addColorBlock(player, 11, Material.BLUE_WOOL, "&9", ChatColor.BLUE + "Blue");
-        addColorBlock(player, 12, Material.GREEN_WOOL, "&a", ChatColor.GREEN + "Green");
-        addColorBlock(player, 14, Material.YELLOW_WOOL, "&e", ChatColor.YELLOW + "Yellow");
-        addColorBlock(player, 15, Material.BLACK_WOOL, "&0", ChatColor.BLACK + "Black");
-        addColorBlock(player, 16, Material.WHITE_WOOL, "&f", ChatColor.WHITE + "White");
+        addColorBlock(player, 10, Material.RED_WOOL, "&c&l", ChatColor.RED + "Red");
+        addColorBlock(player, 11, Material.BLUE_WOOL, "&9&l", ChatColor.BLUE + "Blue");
+        addColorBlock(player, 12, Material.GREEN_WOOL, "&a&l", ChatColor.GREEN + "Green");
+        addColorBlock(player, 14, Material.YELLOW_WOOL, "&e&l", ChatColor.YELLOW + "Yellow");
+        addColorBlock(player, 15, Material.BLACK_WOOL, "&0&l", ChatColor.BLACK + "Black");
+        addColorBlock(player, 16, Material.WHITE_WOOL, "&f&l", ChatColor.WHITE + "White");
     }
 
     private void addColorBlock(Player player, int slot, Material mat, String code, String name) {
@@ -161,44 +161,44 @@ public class OwnGgGui implements Listener {
         UUID id = player.getUniqueId();
         if (!activeSessions.contains(id)) return;
 
-        event.setCancelled(true);
+        // ✅ ONLY handle clicks in player inventory (color blocks)
+        if (event.getClickedInventory() == null ||
+                event.getClickedInventory() != player.getInventory()) {
+            return;
+        }
 
         ItemStack item = event.getCurrentItem();
+        if (!item.getType().name().endsWith("_WOOL")) return;
         if (item == null || !item.hasItemMeta()) return;
 
         List<String> lore = item.getItemMeta().getLore();
         if (lore == null || lore.size() < 2) return;
 
+        // ✅ NOW cancel (only for color blocks)
+        event.setCancelled(true);
+
         String code = ChatColor.stripColor(lore.get(1));
 
-        // 🔥 append color code to current text
-        String newText = currentText.getOrDefault(id, "") + code;
+        String current = currentText.getOrDefault(id, "&a&lGG");
+        if (current.length() == 1)
+            current = code;
+        else if (!current.contains("&")){
+            current = code + current;
+        }
+        else {
+            current += code;
+        }
+        String newText = current;
+
         currentText.put(id, newText);
 
-        // 🔥 update anvil input WITHOUT reopening
-        sendRenamePacket(player, newText);
+        // 🔥 update anvil input
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            player.closeInventory();
+            open(player, newText); // reopen with new text to update input field
+        });
 
-        // 🔄 update output visually
+        // 🔄 update output
         updateOutput(player, newText);
-    }
-
-    private void sendRenamePacket(Player player, String text) {
-        PacketContainer packet = protocolManager.createPacket(PacketType.Play.Server.SET_SLOT);
-
-        // slot 0 = input slot
-        ItemStack paper = new ItemStack(Material.PAPER);
-        ItemMeta meta = paper.getItemMeta();
-        meta.setDisplayName(text);
-        paper.setItemMeta(meta);
-
-        packet.getIntegers().write(0, 0); // window id
-        packet.getIntegers().write(1, 0); // slot
-        packet.getItemModifier().write(0, paper);
-
-        try {
-            protocolManager.sendServerPacket(player, packet);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 }

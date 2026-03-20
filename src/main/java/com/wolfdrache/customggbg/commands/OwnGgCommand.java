@@ -30,7 +30,7 @@ public class OwnGgCommand implements CommandExecutor {
             return true;
         }
         if (args.length == 0) {
-            ownGgGui.open(player);
+            ownGgGui.open(player, "&a&lGG");
             return true;
         }
 

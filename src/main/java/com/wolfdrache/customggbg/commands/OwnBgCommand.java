@@ -32,7 +32,7 @@ public class OwnBgCommand implements CommandExecutor {
     }
 
         if (args.length == 0) {
-            ownBgGui.open(player);
+            ownBgGui.open(player, "&c&lBG");
             return true;
         }
 
