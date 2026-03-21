@@ -4,6 +4,7 @@ import com.comphenix.protocol.*;
 import com.comphenix.protocol.events.*;
 import net.wesjd.anvilgui.AnvilGUI;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
+import com.wolfdrache.customggbg.managers.ColorButtonManager;
 
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -18,6 +19,7 @@ import java.util.*;
 public class OwnGgGui implements Listener {
 
     private final GgReplaceManager ggReplaceManager;
+    private final ColorButtonManager colorButtonManager;
     private final JavaPlugin plugin;
     private final ProtocolManager protocolManager;
 
@@ -29,6 +31,7 @@ public class OwnGgGui implements Listener {
         this.ggReplaceManager = ggReplaceManager;
         this.plugin = plugin;
         this.protocolManager = ProtocolLibrary.getProtocolManager();
+        this.colorButtonManager = new ColorButtonManager();
 
         registerPacketListener();
     }
@@ -37,7 +40,7 @@ public class OwnGgGui implements Listener {
         storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents().clone());
         player.getInventory().clear();
 
-        giveColorBlocks(player);
+        colorButtonManager.giveColorBlocks(player);
 
         activeSessions.add(player.getUniqueId());
         currentText.put(player.getUniqueId(), initialText);
@@ -127,30 +130,6 @@ public class OwnGgGui implements Listener {
             player.getInventory().setContents(storedInventoryItems.get(id));
             storedInventoryItems.remove(id);
         }
-    }
-
-    // 🎨 COLOR BLOCKS
-    private void giveColorBlocks(Player player) {
-        addColorBlock(player, 10, Material.RED_WOOL, "&c&l", ChatColor.RED + "Red");
-        addColorBlock(player, 11, Material.BLUE_WOOL, "&9&l", ChatColor.BLUE + "Blue");
-        addColorBlock(player, 12, Material.GREEN_WOOL, "&a&l", ChatColor.GREEN + "Green");
-        addColorBlock(player, 14, Material.YELLOW_WOOL, "&e&l", ChatColor.YELLOW + "Yellow");
-        addColorBlock(player, 15, Material.BLACK_WOOL, "&0&l", ChatColor.BLACK + "Black");
-        addColorBlock(player, 16, Material.WHITE_WOOL, "&f&l", ChatColor.WHITE + "White");
-    }
-
-    private void addColorBlock(Player player, int slot, Material mat, String code, String name) {
-        ItemStack item = new ItemStack(mat);
-        ItemMeta meta = item.getItemMeta();
-
-        meta.setDisplayName(name);
-        meta.setLore(Arrays.asList(
-                ChatColor.GRAY + "Click to insert:",
-                ChatColor.YELLOW + code
-        ));
-
-        item.setItemMeta(meta);
-        player.getInventory().setItem(slot, item);
     }
 
     // 🎯 CLICK HANDLING (insert color codes)

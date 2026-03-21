@@ -19,10 +19,10 @@ public class GgReplaceManager {
     }
 
     public String getGgReplace(UUID uuid) {
-        return playerReplaceGgTexts.getOrDefault(uuid, "gg");
+        return playerReplaceGgTexts.getOrDefault(uuid, "&a&lGG");
     }
 
     public String getBgReplace(UUID uuid) {
-        return playerReplaceBgTexts.getOrDefault(uuid, "bg");
+        return playerReplaceBgTexts.getOrDefault(uuid, "&c&lBG");
     }
 }
