@@ -22,21 +22,15 @@ public class GgOptionsGui implements Listener {
     }
 
     public void open(Player player){
-        Inventory gui = Bukkit.createInventory(null, 27, "GG Options");
-        gui.setItem(0, createOptionItem("gg", Material.PAPER));
-        gui.setItem(1, createOptionItem("ggs", Material.PAPER));
-        gui.setItem(2, createOptionItem("gg wp", Material.PAPER));
-        gui.setItem(3, createOptionItem("good game", Material.PAPER));
-        gui.setItem(4, createOptionItem("good game, well played", Material.PAPER));
-        
-        // Colored variants
-        gui.setItem(9, createOptionItem("&agg", Material.LIME_CONCRETE));
-        gui.setItem(10, createOptionItem("&bgg", Material.CYAN_CONCRETE));
-        gui.setItem(11, createOptionItem("&6gg", Material.ORANGE_CONCRETE));
-        gui.setItem(12, createOptionItem("&egood game", Material.YELLOW_CONCRETE));
-        gui.setItem(13, createOptionItem("&awell played", Material.LIME_CONCRETE));
-        gui.setItem(14, createOptionItem("&9gg", Material.BLUE_CONCRETE));
-        gui.setItem(15, createOptionItem("&dgg wp", Material.MAGENTA_CONCRETE));
+        Inventory gui = Bukkit.createInventory(null, 9, "GG Options");
+        gui.setItem(0, createOptionItem("&2&lGGs", Material.PAPER));
+        gui.setItem(1, createOptionItem("&a&lGood &2&lGame", Material.PAPER));
+        gui.setItem(2, createOptionItem("&2&lGutes &a&lSpiel", Material.PAPER));
+        gui.setItem(3, createOptionItem("&2&lGG &5&leZ", Material.PAPER));
+        gui.setItem(4, createOptionItem("&a&lGG &6&lwp", Material.PAPER));
+        gui.setItem(5, createOptionItem("&e&lWell &6&lPlayed", Material.PAPER));
+        gui.setItem(6, createOptionItem("&6&lDie Coins", Material.PAPER));
+        gui.setItem(7, createOptionItem("&3&lSkill", Material.PAPER));
         
         player.openInventory(gui);
     }
@@ -54,6 +48,7 @@ public class GgOptionsGui implements Listener {
             String option = clickedItem.getItemMeta().getDisplayName();
             ggReplaceManager.replaceGg(playerId, option);
             player.sendMessage("Your 'gg' message is now " + option);
+            player.closeInventory();
         }
     }
 
