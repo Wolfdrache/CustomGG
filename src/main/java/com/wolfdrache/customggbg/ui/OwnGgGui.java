@@ -147,7 +147,7 @@ public class OwnGgGui implements Listener {
         }
 
         ItemStack item = event.getCurrentItem();
-        if (!item.getType().name().endsWith("_WOOL")) return;
+        if (!(item.getType().name().endsWith("_WOOL") || item.getType().name().endsWith("_CONCRETE"))) return;
         if (item == null || !item.hasItemMeta()) return;
 
         List<String> lore = item.getItemMeta().getLore();
