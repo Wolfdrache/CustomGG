@@ -65,7 +65,7 @@ public class OwnBgGui implements Listener {
 
                     ggReplaceManager.replaceBg(player.getUniqueId(), colored);
 
-                    player.sendMessage("Set to: " + colored);
+                    player.sendMessage("Set BG to: " + colored);
 
                     restoreInventory(player);
                     activeSessions.remove(player.getUniqueId());
@@ -147,8 +147,12 @@ public class OwnBgGui implements Listener {
         }
 
         ItemStack item = event.getCurrentItem();
-        if (!(item.getType().name().endsWith("_WOOL") || item.getType().name().endsWith("_CONCRETE"))) return;
         if (item == null || !item.hasItemMeta()) return;
+
+        if (!(item.getType().name().endsWith("_WOOL")
+                || item.getType().name().endsWith("_CONCRETE")
+                || item.getType().name().endsWith("_TERRACOTTA")))
+            return;
 
         List<String> lore = item.getItemMeta().getLore();
         if (lore == null || lore.size() < 2) return;
