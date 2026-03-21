@@ -22,21 +22,17 @@ public class BgOptionsGui implements Listener {
     }
 
     public void open(Player player){
-        Inventory gui = Bukkit.createInventory(null, 27, "BG Options");
-        gui.setItem(0, createOptionItem("bg", Material.PAPER));
-        gui.setItem(1, createOptionItem("bgs", Material.PAPER));
-        gui.setItem(2, createOptionItem("undeserved", Material.PAPER));
-        gui.setItem(3, createOptionItem("bad game", Material.PAPER));
-        gui.setItem(4, createOptionItem("bad game, undeserved", Material.PAPER));
-        
-        // Colored variants
-        gui.setItem(9, createOptionItem("&cbg", Material.RED_CONCRETE));
-        gui.setItem(10, createOptionItem("&4bad game", Material.RED_CONCRETE));
-        gui.setItem(11, createOptionItem("&cundeserved", Material.RED_CONCRETE));
-        gui.setItem(12, createOptionItem("&6oof", Material.ORANGE_CONCRETE));
-        gui.setItem(13, createOptionItem("&crip", Material.RED_CONCRETE));
-        gui.setItem(14, createOptionItem("&8gg", Material.GRAY_CONCRETE));
-        gui.setItem(15, createOptionItem("&4F", Material.RED_CONCRETE));
+        Inventory gui = Bukkit.createInventory(null, 9, "BG Options");
+        gui.setItem(0, createOptionItem("&4&lBGs", Material.PAPER));
+        gui.setItem(1, createOptionItem("&c&lBad &4&lGame", Material.PAPER));
+        gui.setItem(2, createOptionItem("&4&lSchlechtes &c&lSpiel", Material.PAPER));
+        gui.setItem(3, createOptionItem("&4&lF&kuck&4&l!", Material.PAPER));
+        gui.setItem(4, createOptionItem("&7&lHacker&4&l!!!", Material.PAPER));
+        gui.setItem(5, createOptionItem("&7&lEs hat gelagged", Material.PAPER));
+        gui.setItem(6, createOptionItem("&5&lUnverdient", Material.PAPER));
+        gui.setItem(7, createOptionItem("&3&lIch habe doch getroffen!", Material.PAPER));
+        gui.setItem(8, createOptionItem("&d&lKnapp", Material.PAPER));
+
         
         player.openInventory(gui);
     }
@@ -54,6 +50,7 @@ public class BgOptionsGui implements Listener {
             String option = clickedItem.getItemMeta().getDisplayName();
             ggReplaceManager.replaceBg(playerId, option);
             player.sendMessage("Your 'bg' message is now " + option);
+            player.closeInventory();
         }
     }
 
