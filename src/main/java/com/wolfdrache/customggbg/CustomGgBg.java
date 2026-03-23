@@ -12,8 +12,8 @@ import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.ui.OptionsGui;
 import com.wolfdrache.customggbg.ui.OwnBgGui;
 import com.wolfdrache.customggbg.ui.OwnGgGui;
+import com.wolfdrache.customggbg.ui.OwnMessageGui;
 
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -24,6 +24,7 @@ public final class CustomGgBg extends JavaPlugin {
     private OptionsGui optionsGui;
     private OwnGgGui ownGgGui;
     private OwnBgGui ownBgGui;
+    private OwnMessageGui ownMessageGui;
 
     @Override
     public void onEnable() {
@@ -33,24 +34,18 @@ public final class CustomGgBg extends JavaPlugin {
         this.optionsGui = new OptionsGui(ggReplaceManager, this);
         this.ownGgGui = new OwnGgGui(ggReplaceManager, this);
         this.ownBgGui = new OwnBgGui(ggReplaceManager, this);
+        this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
         getServer().getPluginManager().registerEvents(optionsGui, this);
         getServer().getPluginManager().registerEvents(ownGgGui, this);
         getServer().getPluginManager().registerEvents(ownBgGui, this);
+        getServer().getPluginManager().registerEvents(ownMessageGui, this);
 
         registerCommandSafely("gg", new GgCommand(optionsGui));
         registerCommandSafely("bg", new BgCommand(optionsGui));
-        registerCommandSafely("owngg", new OwnGgCommand(ggReplaceManager, ownGgGui));
-
-        if (ownBgGui != null) {
-            registerCommandSafely("ownbg", new OwnBgCommand(ggReplaceManager, ownBgGui));
-        } else {
-            registerCommandSafely("ownbg", (sender, command, label, args) -> {
-                sender.sendMessage(ChatColor.RED + "This feature is unavailable because ProtocolLib is missing.");
-                return true;
-            });
-        }
+        registerCommandSafely("owngg", new OwnGgCommand(ggReplaceManager, ownMessageGui));
+        registerCommandSafely("ownbg", new OwnBgCommand(ggReplaceManager, ownMessageGui));
 
         getLogger().info("CustomGgBg has been enabled!");
     }

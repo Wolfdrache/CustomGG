@@ -2,6 +2,7 @@ package com.wolfdrache.customggbg.commands;
 
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.ui.OwnGgGui;
+import com.wolfdrache.customggbg.ui.OwnMessageGui;
 
 import java.util.List;
 
@@ -13,11 +14,11 @@ import org.bukkit.entity.Player;
 
 public class OwnGgCommand implements TabExecutor {
     private final GgReplaceManager ggReplaceManager;
-    private final OwnGgGui ownGgGui;
+    private final OwnMessageGui ownMessageGui;
 
-    public OwnGgCommand(GgReplaceManager ggReplaceManager, OwnGgGui ownGgGui) {
+    public OwnGgCommand(GgReplaceManager ggReplaceManager, OwnMessageGui ownMessageGui) {
         this.ggReplaceManager = ggReplaceManager;
-        this.ownGgGui = ownGgGui;
+        this.ownMessageGui = ownMessageGui;
     }
 
     @Override
@@ -33,7 +34,7 @@ public class OwnGgCommand implements TabExecutor {
             return true;
         }
         if (args.length == 0) {
-            ownGgGui.open(player, "&a&lGG");
+            ownMessageGui.open(player, "&a&lGG", true);
             return true;
         }
 
