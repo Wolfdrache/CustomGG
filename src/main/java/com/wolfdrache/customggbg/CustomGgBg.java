@@ -10,8 +10,6 @@ import com.wolfdrache.customggbg.listeners.MsgListener;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 
 import com.wolfdrache.customggbg.ui.OptionsGui;
-import com.wolfdrache.customggbg.ui.OwnBgGui;
-import com.wolfdrache.customggbg.ui.OwnGgGui;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 
 import org.bukkit.command.CommandExecutor;
@@ -22,8 +20,6 @@ public final class CustomGgBg extends JavaPlugin {
 
     private GgReplaceManager ggReplaceManager;
     private OptionsGui optionsGui;
-    private OwnGgGui ownGgGui;
-    private OwnBgGui ownBgGui;
     private OwnMessageGui ownMessageGui;
 
     @Override
@@ -32,14 +28,10 @@ public final class CustomGgBg extends JavaPlugin {
 
         this.ggReplaceManager = new GgReplaceManager();
         this.optionsGui = new OptionsGui(ggReplaceManager, this);
-        this.ownGgGui = new OwnGgGui(ggReplaceManager, this);
-        this.ownBgGui = new OwnBgGui(ggReplaceManager, this);
         this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
         getServer().getPluginManager().registerEvents(optionsGui, this);
-        getServer().getPluginManager().registerEvents(ownGgGui, this);
-        getServer().getPluginManager().registerEvents(ownBgGui, this);
         getServer().getPluginManager().registerEvents(ownMessageGui, this);
 
         registerCommandSafely("gg", new GgCommand(optionsGui));

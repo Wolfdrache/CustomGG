@@ -1,7 +1,6 @@
 package com.wolfdrache.customggbg.commands;
 
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
-import com.wolfdrache.customggbg.ui.OwnBgGui;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 
 import java.util.List;
