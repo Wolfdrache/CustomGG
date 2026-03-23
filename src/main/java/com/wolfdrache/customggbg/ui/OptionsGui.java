@@ -50,16 +50,16 @@ public class OptionsGui implements Listener {
     }
 
     public void open(Player player, boolean isGg) {
-        Inventory gui = Bukkit.createInventory(null, 9, isGg ? "GG Options" : "BG Options");
+        List<String> options = isGg ? ggOptions : bgOptions;
+        int size = ((options.size() - 1) / 9 + 1) * 9; // Round up to nearest multiple of 9
+        if (size > 54){
+            size = 54;
+            options = options.subList(0, 54);
+        }
+        Inventory gui = Bukkit.createInventory(null, size, isGg ? "GG Options" : "BG Options");
         playerOptions.put(player.getUniqueId(), isGg);
-        if (isGg) {
-            for (int i = 0; i < ggOptions.size(); i++) {
-                gui.setItem(i, createOptionItem(ggOptions.get(i), Material.PAPER));
-            }
-        } else {
-            for (int i = 0; i < bgOptions.size(); i++) {
-                gui.setItem(i, createOptionItem(bgOptions.get(i), Material.PAPER));
-            }
+        for (int i = 0; i < options.size(); i++) {
+            gui.setItem(i, createOptionItem(options.get(i), Material.PAPER));
         }
         player.openInventory(gui);
     }
