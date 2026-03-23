@@ -27,8 +27,10 @@ public final class CustomGgBg extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        saveResource("ggOptions.yml", false);
+
         this.ggReplaceManager = new GgReplaceManager();
-        this.optionsGui = new OptionsGui(ggReplaceManager);
+        this.optionsGui = new OptionsGui(ggReplaceManager, this);
         this.ownGgGui = new OwnGgGui(ggReplaceManager, this);
         this.ownBgGui = new OwnBgGui(ggReplaceManager, this);
 

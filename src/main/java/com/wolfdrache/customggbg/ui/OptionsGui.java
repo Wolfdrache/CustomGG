@@ -4,6 +4,8 @@ import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -12,41 +14,47 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.Map;
+import java.io.File;
 import java.util.HashMap;
 
 public class OptionsGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
     private final Map<UUID, Boolean> playerOptions = new HashMap<>();
 
-    private List<String> ggOptions = List.of(
-            "&2&lGGs",
-            "&a&lGood &2&lGame",
-            "&2&lGutes &a&lSpiel",
-            "&2&lGG &5&leZ",
-            "&a&lGG &6&lwp",
-            "&e&lWell &6&lPlayed",
-            "&6&lDie Coins",
-            "&3&lSkill"
-    );
+    private List<String> ggOptions;
+    private List<String> bgOptions;
 
-    private List<String> bgOptions = List.of(
-            "&4&lBGs",
-            "&c&lBad &4&lGame",
-            "&4&lSchlechtes &c&lSpiel",
-            "&4&lF&kuck&4&l!",
-            "&7&lHacker&4&l!!!",
-            "&7&lEs hat gelagged",
-            "&5&lUnverdient",
-            "&3&lIch habe doch getroffen!",
-            "&d&lKnapp"
-    );
+    private final File optionsFile;
 
-    public OptionsGui(GgReplaceManager ggReplaceManager) {
+    public OptionsGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin) {
         this.ggReplaceManager = ggReplaceManager;
+        this.optionsFile = new File(plugin.getDataFolder(), "ggOptions.yml");
+        loadOptionsFromFile();
+    }
+
+    private void loadOptionsFromFile() {
+        FileConfiguration cfg = YamlConfiguration.loadConfiguration(optionsFile);
+
+        List<String> loadedGgs = cfg.getStringList("ggs");
+        List<String> loadedBgs = cfg.getStringList("bgs");
+
+        if (!loadedGgs.isEmpty()) {
+            this.ggOptions = loadedGgs;
+        }
+        else{
+            ggOptions = loadDefaultOptions(true);
+        }
+        if (!loadedBgs.isEmpty()) {
+            this.bgOptions = loadedBgs;
+        }
+        else{
+            bgOptions = loadDefaultOptions(false);
+        }
     }
 
     public void open(Player player, boolean isGg) {
@@ -91,7 +99,6 @@ public class OptionsGui implements Listener {
         playerOptions.remove(player.getUniqueId());
     }
 
-
     private ItemStack createOptionItem(String name, Material material) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
@@ -100,5 +107,32 @@ public class OptionsGui implements Listener {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    private List<String> loadDefaultOptions(boolean isGg) {
+        if (isGg) {
+            return List.of(
+                    "&2&lGGs",
+                    "&a&lGood &2&lGame",
+                    "&2&lGutes &a&lSpiel",
+                    "&2&lGG &5&leZ",
+                    "&a&lGG &6&lwp",
+                    "&e&lWell &6&lPlayed",
+                    "&6&lDie Coins",
+                    "&3&lSkill"
+            );
+        } else {
+            return List.of(
+                    "&4&lBGs",
+                    "&c&lBad &4&lGame",
+                    "&4&lSchlechtes &c&lSpiel",
+                    "&4&lF&kuck&4&l!",
+                    "&7&lHacker&4&l!!!",
+                    "&7&lEs hat gelagged",
+                    "&5&lUnverdient",
+                    "&3&lIch habe doch getroffen!",
+                    "&d&lKnapp"
+            );
+        }
     }
 }
