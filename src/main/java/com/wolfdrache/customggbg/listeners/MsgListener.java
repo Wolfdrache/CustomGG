@@ -19,11 +19,9 @@ public class MsgListener implements Listener {
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         UUID playerId = event.getPlayer().getUniqueId();
         String message = event.getMessage().toLowerCase().trim();
-        if (message.equals("gg")) {
-            event.setMessage(ChatColor.translateAlternateColorCodes('&', ggReplaceManager.getGgReplace(playerId)));
-        }
-        if (message.equals("bg")) {
-            event.setMessage(ChatColor.translateAlternateColorCodes('&', ggReplaceManager.getBgReplace(playerId)));
+        if (message.equals("gg") || message.equals("bg")) {
+            String replacement = ggReplaceManager.getReplace(playerId, message.equals("gg"));
+            event.setMessage(ChatColor.translateAlternateColorCodes('&', replacement));
         }
     }
 }

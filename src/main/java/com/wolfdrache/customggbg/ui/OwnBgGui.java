@@ -63,7 +63,7 @@ public class OwnBgGui implements Listener {
 
                     String colored = ChatColor.translateAlternateColorCodes('&', text);
 
-                    ggReplaceManager.replaceBg(player.getUniqueId(), colored);
+                    ggReplaceManager.setReplace(player.getUniqueId(), colored, false);
 
                     player.sendMessage("Set BG to: " + colored);
 

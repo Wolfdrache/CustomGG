@@ -35,7 +35,7 @@ public class OwnGgCommand implements CommandExecutor {
         }
 
         String message = String.join(" ", args);
-        ggReplaceManager.replaceGg(player.getUniqueId(), message);
+        ggReplaceManager.setReplace(player.getUniqueId(), message, true);
         player.sendMessage(ChatColor.translateAlternateColorCodes('&', "Your custom GG message has been set to: " + message));
         return true;
     }

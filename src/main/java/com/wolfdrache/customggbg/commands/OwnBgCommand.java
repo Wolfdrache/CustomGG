@@ -37,7 +37,7 @@ public class OwnBgCommand implements CommandExecutor {
         }
 
         String message = String.join(" ", args);
-        ggReplaceManager.replaceBg(player.getUniqueId(), message);
+        ggReplaceManager.setReplace(player.getUniqueId(), message, false);
         player.sendMessage(ChatColor.translateAlternateColorCodes('&', "Your custom BG message has been set to: " + message));
         return true;
     }

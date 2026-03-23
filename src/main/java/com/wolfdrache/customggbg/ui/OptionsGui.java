@@ -1,0 +1,104 @@
+package com.wolfdrache.customggbg.ui;
+
+import com.wolfdrache.customggbg.managers.GgReplaceManager;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
+
+public class OptionsGui implements Listener {
+    private final GgReplaceManager ggReplaceManager;
+    private final Map<UUID, Boolean> playerOptions = new HashMap<>();
+
+    private List<String> ggOptions = List.of(
+            "&2&lGGs",
+            "&a&lGood &2&lGame",
+            "&2&lGutes &a&lSpiel",
+            "&2&lGG &5&leZ",
+            "&a&lGG &6&lwp",
+            "&e&lWell &6&lPlayed",
+            "&6&lDie Coins",
+            "&3&lSkill"
+    );
+
+    private List<String> bgOptions = List.of(
+            "&4&lBGs",
+            "&c&lBad &4&lGame",
+            "&4&lSchlechtes &c&lSpiel",
+            "&4&lF&kuck&4&l!",
+            "&7&lHacker&4&l!!!",
+            "&7&lEs hat gelagged",
+            "&5&lUnverdient",
+            "&3&lIch habe doch getroffen!",
+            "&d&lKnapp"
+    );
+
+    public OptionsGui(GgReplaceManager ggReplaceManager) {
+        this.ggReplaceManager = ggReplaceManager;
+    }
+
+    public void open(Player player, boolean isGg) {
+        Inventory gui = Bukkit.createInventory(null, 9, isGg ? "GG Options" : "BG Options");
+        playerOptions.put(player.getUniqueId(), isGg);
+        if (isGg) {
+            for (int i = 0; i < ggOptions.size(); i++) {
+                gui.setItem(i, createOptionItem(ggOptions.get(i), Material.PAPER));
+            }
+        } else {
+            for (int i = 0; i < bgOptions.size(); i++) {
+                gui.setItem(i, createOptionItem(bgOptions.get(i), Material.PAPER));
+            }
+        }
+        player.openInventory(gui);
+    }
+
+    @EventHandler
+    public void OnInventoryClick(InventoryClickEvent event){
+        Player player = (Player) event.getWhoClicked();
+        UUID playerId = player.getUniqueId();
+        Boolean isGg = playerOptions.get(playerId);
+        if (isGg == null) {
+            return;
+        }
+        if ((isGg && event.getView().getTitle().equals("GG Options")) || (!isGg && event.getView().getTitle().equals("BG Options"))) {
+            event.setCancelled(true);
+            ItemStack clickedItem = event.getCurrentItem();
+            if (clickedItem == null || clickedItem.getType() == Material.AIR) {
+                return;
+            }
+            String option = clickedItem.getItemMeta().getDisplayName();
+            player.sendMessage("Your '" + (isGg ? "gg" : "bg") + "' message is now " + option);
+            ggReplaceManager.setReplace(playerId, option, isGg);
+            player.closeInventory();
+        }
+    }
+
+    @EventHandler
+    public void onInventoryClose(InventoryCloseEvent event) {
+        Player player = (Player) event.getPlayer();
+        playerOptions.remove(player.getUniqueId());
+    }
+
+
+    private ItemStack createOptionItem(String name, Material material) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', name));
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+}

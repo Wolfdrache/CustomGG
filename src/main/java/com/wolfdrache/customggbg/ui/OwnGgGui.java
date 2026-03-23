@@ -63,7 +63,7 @@ public class OwnGgGui implements Listener {
 
                     String colored = ChatColor.translateAlternateColorCodes('&', text);
 
-                    ggReplaceManager.replaceGg(player.getUniqueId(), colored);
+                    ggReplaceManager.setReplace(player.getUniqueId(), colored, true);
 
                     player.sendMessage("Set GG to: " + colored);
 
