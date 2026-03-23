@@ -2,12 +2,14 @@ package com.wolfdrache.customggbg.commands;
 
 import com.wolfdrache.customggbg.ui.OptionsGui;
 
+import java.util.List;
+
 import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
-public class GgCommand implements CommandExecutor {
+public class GgCommand implements TabExecutor {
 
     private final OptionsGui optionsGui;
 
@@ -29,5 +31,10 @@ public class GgCommand implements CommandExecutor {
             return true;
         }
         return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        return List.of();
     }
 }
