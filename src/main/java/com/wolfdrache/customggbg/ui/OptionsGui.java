@@ -14,6 +14,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
@@ -25,6 +26,8 @@ import java.util.HashMap;
 public class OptionsGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
     private final Map<UUID, Boolean> playerOptions = new HashMap<>();
+    private final Plugin plugin;
+    private final int MAX_OPTIONS = 54;
 
     private List<String> ggOptions;
     private List<String> bgOptions;
@@ -33,6 +36,7 @@ public class OptionsGui implements Listener {
 
     public OptionsGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin) {
         this.ggReplaceManager = ggReplaceManager;
+        this.plugin = plugin;
         this.optionsFile = new File(plugin.getDataFolder(), "ggOptions.yml");
         loadOptionsFromFile();
     }
@@ -60,9 +64,11 @@ public class OptionsGui implements Listener {
     public void open(Player player, boolean isGg) {
         List<String> options = isGg ? ggOptions : bgOptions;
         int size = ((options.size() - 1) / 9 + 1) * 9; // Round up to nearest multiple of 9
-        if (size > 54){
-            size = 54;
-            options = options.subList(0, 54);
+        if (size > MAX_OPTIONS){
+            size = MAX_OPTIONS;
+
+            plugin.getLogger().warning("Too many options for " + (isGg ? "gg" : "bg") + "! Only the first " + MAX_OPTIONS + " from " + options.size() + " will be shown.");
+            options = options.subList(0, MAX_OPTIONS);
         }
         Inventory gui = Bukkit.createInventory(null, size, isGg ? "GG Options" : "BG Options");
         playerOptions.put(player.getUniqueId(), isGg);
