@@ -27,25 +27,34 @@ public class OptionsGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
     private final Map<UUID, Boolean> playerOptions = new HashMap<>();
     private final Plugin plugin;
-    private final int MAX_OPTIONS = 54;
+    private final int maxSize = 54;
 
     private List<String> ggOptions;
     private List<String> bgOptions;
 
+    private List<String> specialGgOptions;
+    private List<String> specialBgOptions;
+
     private final File optionsFile;
+    private final File specialOptionsFile;
 
     public OptionsGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin) {
         this.ggReplaceManager = ggReplaceManager;
         this.plugin = plugin;
         this.optionsFile = new File(plugin.getDataFolder(), "ggOptions.yml");
+        this.specialOptionsFile = new File(plugin.getDataFolder(), "specialOptions.yml");
         loadOptionsFromFile();
     }
 
     private void loadOptionsFromFile() {
-        FileConfiguration cfg = YamlConfiguration.loadConfiguration(optionsFile);
+        FileConfiguration optionsConfig = YamlConfiguration.loadConfiguration(optionsFile);
+        FileConfiguration specialOptionsConfig = YamlConfiguration.loadConfiguration(specialOptionsFile);
 
-        List<String> loadedGgs = cfg.getStringList("ggs");
-        List<String> loadedBgs = cfg.getStringList("bgs");
+        List<String> loadedGgs = optionsConfig.getStringList("ggs");
+        List<String> loadedBgs = optionsConfig.getStringList("bgs");
+
+        this.specialGgOptions = specialOptionsConfig.getStringList("specialGgs");
+        this.specialBgOptions = specialOptionsConfig.getStringList("specialBgs");
 
         if (!loadedGgs.isEmpty()) {
             this.ggOptions = loadedGgs;
@@ -63,12 +72,18 @@ public class OptionsGui implements Listener {
 
     public void open(Player player, boolean isGg) {
         List<String> options = isGg ? ggOptions : bgOptions;
+        if (player.hasPermission("customggbg.specialoptions")) {
+            List<String> specialOptions = isGg ? specialGgOptions : specialBgOptions;
+            if (!specialOptions.isEmpty()) {
+                options.addAll(specialOptions);
+            }
+        }
         int size = ((options.size() - 1) / 9 + 1) * 9; // Round up to nearest multiple of 9
-        if (size > MAX_OPTIONS){
-            size = MAX_OPTIONS;
+        if (size > maxSize){
+            size = maxSize;
 
-            plugin.getLogger().warning("Too many options for " + (isGg ? "gg" : "bg") + "! Only the first " + MAX_OPTIONS + " from " + options.size() + " will be shown.");
-            options = options.subList(0, MAX_OPTIONS);
+            plugin.getLogger().warning("Too many options for " + (isGg ? "gg" : "bg") + "! Only the first " + maxSize + " from " + options.size() + " will be shown.");
+            options = options.subList(0, maxSize);
         }
         Inventory gui = Bukkit.createInventory(null, size, isGg ? "GG Options" : "BG Options");
         playerOptions.put(player.getUniqueId(), isGg);

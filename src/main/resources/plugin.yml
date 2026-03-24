@@ -26,3 +26,7 @@ permissions:
   customggbg.ownggbg:
     description: Allows players to set their own custom gg and bg messages
     default: op
+
+  customggbg.special:
+    description: Allows players to set special custom gg and bg messages that only they can see
+    default: op

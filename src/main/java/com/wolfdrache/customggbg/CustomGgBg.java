@@ -25,6 +25,7 @@ public final class CustomGgBg extends JavaPlugin {
     @Override
     public void onEnable() {
         saveResource("ggOptions.yml", false);
+        saveResource("specialOptions.yml", false);
 
         this.ggReplaceManager = new GgReplaceManager();
         this.optionsGui = new OptionsGui(ggReplaceManager, this);
