@@ -8,9 +8,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.Arrays;
 
-public class ColorButtonManager {
+public abstract class ColorButtonManager {
     // 🎨 COLOR BLOCKS
-    public void giveColorBlocks(Player player) {
+    public static void giveColorBlocks(Player player) {
         addColorBlock(player, 10, Material.BLUE_WOOL, "&9&l", ChatColor.BLUE + "Blue");
         addColorBlock(player, 11, Material.BLUE_CONCRETE, "&1&l", ChatColor.DARK_BLUE + "Dark Blue");
         addColorBlock(player, 12, Material.PURPLE_CONCRETE, "&5&l", ChatColor.DARK_PURPLE + "Purple");
@@ -30,7 +30,7 @@ public class ColorButtonManager {
         addColorBlock(player, 31, Material.WHITE_WOOL, "&f&l", ChatColor.WHITE + "White");
     }
 
-    private void addColorBlock(Player player, int slot, Material mat, String code, String name) {
+    private static void addColorBlock(Player player, int slot, Material mat, String code, String name) {
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
 

@@ -18,7 +18,6 @@ import java.util.*;
 
 public class OwnMessageGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
-    private final ColorButtonManager colorButtonManager;
     private final JavaPlugin plugin;
     private final ProtocolManager protocolManager;
 
@@ -31,7 +30,6 @@ public class OwnMessageGui implements Listener {
         this.ggReplaceManager = ggReplaceManager;
         this.plugin = plugin;
         this.protocolManager = ProtocolLibrary.getProtocolManager();
-        this.colorButtonManager = new ColorButtonManager();
 
         registerPacketListener();
     }
@@ -40,7 +38,7 @@ public class OwnMessageGui implements Listener {
         storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents().clone());
         player.getInventory().clear();
 
-        colorButtonManager.giveColorBlocks(player);
+        ColorButtonManager.giveColorBlocks(player);
 
         activeSessions.add(player.getUniqueId());
         currentText.put(player.getUniqueId(), initialText);
