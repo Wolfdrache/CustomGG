@@ -27,8 +27,11 @@ import java.util.HashMap;
 public class OptionsGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
     private final Map<UUID, Boolean> playerOptions = new HashMap<>();
+    private final Map<UUID, Integer> playerPages = new HashMap<>();
     private final Plugin plugin;
     private final int maxSize = 54;
+    private final String ggOptionsTitle = ChatColor.translateAlternateColorCodes('&', "&2&lGG Options");
+    private final String bgOptionsTitle = ChatColor.translateAlternateColorCodes('&', "&4&lBG Options");
 
     private List<String> ggOptions;
     private List<String> bgOptions;
@@ -71,7 +74,8 @@ public class OptionsGui implements Listener {
         }
     }
 
-    public void open(Player player, boolean isGg) {
+    public void open(Player player, boolean isGg, int page) {
+        playerPages.put(player.getUniqueId(), page);
         boolean specialPermission = player.hasPermission("customggbg.specialoptions");
         List<String> options = new ArrayList<>(isGg ? ggOptions : bgOptions);
         if (specialPermission) {
@@ -80,14 +84,29 @@ public class OptionsGui implements Listener {
                 options.addAll(specialOptions);
             }
         }
-        int size = ((options.size() - 1) / 9 + 1) * 9;
-        if (size > maxSize){
-            size = maxSize;
-
-            plugin.getLogger().warning("Too many options for " + (isGg ? "gg" : "bg") + "! Only the first " + maxSize + " from " + options.size() + " will be shown.");
-            options = options.subList(0, maxSize);
+        if(options.size() <= maxSize){
+            int size = ((options.size() - 1) / 9 + 1) * 9;
+            Inventory gui = Bukkit.createInventory(null, size, isGg ? ggOptionsTitle : bgOptionsTitle);
+            playerOptions.put(player.getUniqueId(), isGg);
+            for (int i = 0; i < options.size(); i++) {
+                Material material = Material.PAPER;
+                if (specialPermission) {
+                    List<String> specialOptions = isGg ? specialGgOptions : specialBgOptions;
+                    if (specialOptions.contains(options.get(i))) {
+                        material = Material.NAME_TAG;
+                    }
+                }
+                gui.setItem(i, createOptionItem(options.get(i), material));
+            }
+            player.openInventory(gui);
+            return;
         }
-        Inventory gui = Bukkit.createInventory(null, size, isGg ? "GG Options" : "BG Options");
+        int maxPages = (options.size() - 1) / (maxSize - 9);
+        int maxOptionsPerPage = maxSize - 9;
+        options = options.subList((page - 1) * maxOptionsPerPage, Math.min(page * maxOptionsPerPage, options.size()));
+        int size = ((options.size() - 1) / 9 + 1) * 9 + 9;
+
+        Inventory gui = Bukkit.createInventory(null, size, isGg ? ggOptionsTitle+ ": " + page : bgOptionsTitle + ": " + page);
         playerOptions.put(player.getUniqueId(), isGg);
         for (int i = 0; i < options.size(); i++) {
             Material material = Material.PAPER;
@@ -98,6 +117,12 @@ public class OptionsGui implements Listener {
                 }
             }
             gui.setItem(i, createOptionItem(options.get(i), material));
+        }
+        if (page > 1) {
+            gui.setItem(size - 9, createOptionItem("&a&lPrevious Page", Material.ARROW));
+        }
+        if (page <= maxPages) {
+            gui.setItem(size - 1, createOptionItem("&a&lNext Page", Material.ARROW));
         }
         player.openInventory(gui);
     }
@@ -110,10 +135,28 @@ public class OptionsGui implements Listener {
         if (isGg == null) {
             return;
         }
-        if ((isGg && event.getView().getTitle().equals("GG Options")) || (!isGg && event.getView().getTitle().equals("BG Options"))) {
+        if ((isGg && event.getView().getTitle().equals(ggOptionsTitle + ": " + playerPages.get(playerId)))
+                || (!isGg && event.getView().getTitle().equals(bgOptionsTitle + ": " + playerPages.get(playerId))
+                || (isGg && event.getView().getTitle().equals(ggOptionsTitle))
+                || (!isGg && event.getView().getTitle().equals(bgOptionsTitle)))) {
+
+            if (event.getClickedInventory() == player.getInventory()) {
+                event.setCancelled(true);
+                return;
+            }
             event.setCancelled(true);
             ItemStack clickedItem = event.getCurrentItem();
             if (clickedItem == null || clickedItem.getType() == Material.AIR) {
+                return;
+            }
+            if (clickedItem.getType() == Material.ARROW) {
+                player.closeInventory();
+                int page = playerPages.get(playerId);
+                if (event.getSlot() == event.getView().getTopInventory().getSize() - 9) {
+                    open(player, isGg, page - 1);
+                } else if (event.getSlot() == event.getView().getTopInventory().getSize() - 1) {
+                    open(player, isGg, page + 1);
+                }
                 return;
             }
             String option = clickedItem.getItemMeta().getDisplayName();
