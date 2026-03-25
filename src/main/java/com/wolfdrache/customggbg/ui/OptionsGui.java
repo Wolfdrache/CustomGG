@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.Map;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 public class OptionsGui implements Listener {
@@ -71,14 +72,15 @@ public class OptionsGui implements Listener {
     }
 
     public void open(Player player, boolean isGg) {
-        List<String> options = isGg ? ggOptions : bgOptions;
-        if (player.hasPermission("customggbg.specialoptions")) {
+        boolean specialPermission = player.hasPermission("customggbg.specialoptions");
+        List<String> options = new ArrayList<>(isGg ? ggOptions : bgOptions);
+        if (specialPermission) {
             List<String> specialOptions = isGg ? specialGgOptions : specialBgOptions;
             if (!specialOptions.isEmpty()) {
                 options.addAll(specialOptions);
             }
         }
-        int size = ((options.size() - 1) / 9 + 1) * 9; // Round up to nearest multiple of 9
+        int size = ((options.size() - 1) / 9 + 1) * 9;
         if (size > maxSize){
             size = maxSize;
 
@@ -88,7 +90,14 @@ public class OptionsGui implements Listener {
         Inventory gui = Bukkit.createInventory(null, size, isGg ? "GG Options" : "BG Options");
         playerOptions.put(player.getUniqueId(), isGg);
         for (int i = 0; i < options.size(); i++) {
-            gui.setItem(i, createOptionItem(options.get(i), Material.PAPER));
+            Material material = Material.PAPER;
+            if (specialPermission) {
+                List<String> specialOptions = isGg ? specialGgOptions : specialBgOptions;
+                if (specialOptions.contains(options.get(i))) {
+                    material = Material.NAME_TAG;
+                }
+            }
+            gui.setItem(i, createOptionItem(options.get(i), material));
         }
         player.openInventory(gui);
     }
