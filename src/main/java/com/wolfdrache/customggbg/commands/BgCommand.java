@@ -27,7 +27,7 @@ public class BgCommand implements TabExecutor {
         Player player = (Player) sender;
 
         if (args.length == 0) {
-            optionsGui.open(player, false);
+            optionsGui.open(player, false, 1);
             return true;
         }
         return true;

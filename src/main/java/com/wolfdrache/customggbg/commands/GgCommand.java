@@ -27,7 +27,7 @@ public class GgCommand implements TabExecutor {
         Player player = (Player) sender;
 
         if (args.length == 0) {
-            optionsGui.open(player, true);
+            optionsGui.open(player, true, 1);
             return true;
         }
         return true;
