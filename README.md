@@ -1,68 +1,78 @@
 # CustomGgBg
 
-CustomGgBg is a Paper plugin for Minecraft 1.19.3 that lets each player replace the exact chat messages `gg` and `bg` with their own preset or custom text.
+CustomGgBg is a Paper plugin for Minecraft 1.19.3 that replaces the exact chat messages `gg` and `bg` with player-specific messages selected from a GUI or entered manually.
 
 ## Features
 
-- Per-player replacement for the exact messages `gg` and `bg`.
-- Preset selection GUIs for both GG and BG messages.
-- Custom-message commands that can open an input GUI or accept text directly.
-- Support for Minecraft color codes using `&`, such as `&a`, `&c`, and `&e`.
-- Sensible fallback behavior: if no custom value is set, the original `gg` or `bg` message is sent.
+- Replaces chat messages only when a player sends exactly `gg` or `bg`.
+- Lets players choose GG and BG messages from preset GUI menus.
+- Supports custom GG and BG messages through commands and an anvil-based text input GUI.
+- Supports Minecraft color formatting with `&` codes.
+- Loads normal and special preset options from YAML files.
+- Lets privileged players add new preset options at runtime.
 
 ## How It Works
 
-When a player sends a chat message that is exactly `gg` or exactly `bg` after trimming whitespace and ignoring case, the plugin replaces that message with the player's configured value.
+When a player sends `gg` or `bg`, the plugin intercepts the chat event, looks up that player's configured replacement, translates `&` color codes, and sends the replacement instead.
 
-Examples:
+Behavior examples:
 
-- `gg` -> replaced with the player's configured GG message
-- `BG` -> replaced with the player's configured BG message
+- `gg` -> replaced with the player's GG message
+- `BG` -> replaced with the player's BG message
+- ` gg ` -> replaced after trimming whitespace
 - `gg wp` -> not replaced
 - `nice gg` -> not replaced
+
+If a player has not configured anything yet, the plugin falls back to these defaults:
+
+- GG: `&a&lGG`
+- BG: `&c&lBG`
 
 ## Commands
 
 | Command | Description | Permission |
 | --- | --- | --- |
-| `/gg` | Opens the GG preset GUI. | None |
-| `/bg` | Opens the BG preset GUI. | None |
-| `/owngg` | Opens the custom GG input GUI when used without arguments. | `customggbg.ownggbg` |
+| `/gg` | Opens the GG options GUI. | None |
+| `/bg` | Opens the BG options GUI. | None |
+| `/owngg` | Opens the custom GG input GUI. | `customggbg.ownggbg` |
 | `/owngg <message...>` | Sets the player's GG replacement directly. | `customggbg.ownggbg` |
-| `/ownbg` | Opens the custom BG input GUI when used without arguments. | `customggbg.ownggbg` |
+| `/ownbg` | Opens the custom BG input GUI. | `customggbg.ownggbg` |
 | `/ownbg <message...>` | Sets the player's BG replacement directly. | `customggbg.ownggbg` |
+| `/addoption <type>` | Opens the input GUI to add a new preset option. | `customggbg.addoption` |
+| `/addoption <type> <message...>` | Adds a new preset option directly to the config file. | `customggbg.addoption` |
 
-## Preset Options
-
-GG presets include values such as:
+Valid `/addoption` types:
 
 - `gg`
-- `ggs`
-- `gg wp`
-- `good game`
-- `good game, well played`
-- colored presets like `&agg` and `&dgg wp`
-
-BG presets include values such as:
-
 - `bg`
-- `bgs`
-- `undeserved`
-- `bad game`
-- `bad game, undeserved`
-- colored presets like `&cbg`, `&4bad game`, and `&6oof`
+- `specialgg`
+- `specialbg`
 
-## Permission
+## Permissions
 
-- `customggbg.ownggbg`: allows use of `/owngg` and `/ownbg`
-- Default: `op`
+| Permission | Description | Default |
+| --- | --- | --- |
+| `customggbg.ownggbg` | Allows `/owngg` and `/ownbg`. | `op` |
+| `customggbg.specialoptions` | Allows players to see and select special GUI options. | `op` |
+| `customggbg.addoption` | Allows `/addoption`. | `op` |
+
+## Configuration
+
+The plugin creates and reads these files in its data folder:
+
+- `ggOptions.yml`: regular GG and BG preset options
+- `specialOptions.yml`: special GG and BG preset options for players with `customggbg.specialoptions`
+
+If the regular option lists are empty, the plugin falls back to built-in defaults defined in code.
 
 ## Requirements
 
 - Java 17
 - Maven 3.8+
 - Paper 1.19.3
-- ProtocolLib on the server at runtime
+- ProtocolLib installed on the server
+
+The plugin shades AnvilGUI into the final jar, so only ProtocolLib is required alongside the plugin at runtime.
 
 ## Build
 
@@ -72,31 +82,34 @@ Run from the project root:
 mvn -B verify
 ```
 
-The built plugin jar is generated under `target/`.
+The packaged jar is written to `target/`.
 
 ## Installation
 
 1. Build the plugin with Maven.
 2. Copy the generated jar from `target/` into your server's `plugins/` folder.
-3. Install ProtocolLib in the same server.
-4. Start or restart the Paper server.
+3. Install ProtocolLib on the same server.
+4. Start or restart the server.
 
 ## Usage
 
-1. Use `/gg` or `/bg` to choose from preset options.
-2. Use `/owngg` or `/ownbg` to open the custom input GUI.
-3. Use `/owngg <message...>` or `/ownbg <message...>` to set values directly from chat commands.
-4. Send `gg` or `bg` in chat to trigger replacement.
+1. Run `/gg` or `/bg` to open the preset selection GUI.
+2. Run `/owngg` or `/ownbg` to enter a custom message in the anvil GUI.
+3. Optionally set messages directly with `/owngg <message...>` or `/ownbg <message...>`.
+4. Send `gg` or `bg` in chat to trigger the replacement.
 
 Examples:
 
 ```text
-/owngg &aGood game
+/owngg &a&lGood Game
 /ownbg &cUnlucky
+/addoption gg &6Well played
+/addoption specialbg &4No chance
 ```
 
-## Current Limitations
+## Notes And Limitations
 
-- Player selections are stored in memory only and are lost on server restart.
-- Replacement only applies to messages that are exactly `gg` or `bg`.
-- The plugin currently targets the Paper 1.19.3 API.
+- Player-selected GG and BG replacements are stored in memory only and are reset on server restart.
+- Added preset options are written to the YAML config files and persist across restarts.
+- Replacement only applies to chat messages that are exactly `gg` or `bg` after trimming and lowercasing.
+- The plugin targets the Paper 1.19.3 API.
