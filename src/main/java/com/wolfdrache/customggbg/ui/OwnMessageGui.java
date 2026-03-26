@@ -5,6 +5,7 @@ import com.comphenix.protocol.events.*;
 import net.wesjd.anvilgui.AnvilGUI;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.managers.ColorButtonManager;
+import com.wolfdrache.customggbg.managers.FileManager;
 
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -14,22 +15,25 @@ import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.util.*;
 
 public class OwnMessageGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
     private final JavaPlugin plugin;
     private final ProtocolManager protocolManager;
+    private final FileManager fileManager;
 
     private final Map<UUID, ItemStack[]> storedInventoryItems = new HashMap<>();
     private final Map<UUID, String> currentText = new HashMap<>();
     private final Map<UUID, Integer> activMode = new HashMap<>();
     private final Set<UUID> activeSessions = new HashSet<>();
 
-    public OwnMessageGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin) {
+    public OwnMessageGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin, FileManager fileManager) {
         this.ggReplaceManager = ggReplaceManager;
         this.plugin = plugin;
         this.protocolManager = ProtocolLibrary.getProtocolManager();
+        this.fileManager = fileManager;
 
         registerPacketListener();
     }
@@ -63,6 +67,14 @@ public class OwnMessageGui implements Listener {
 
                         ggReplaceManager.setReplace(player.getUniqueId(), colored, isGg);
                         player.sendMessage("Set " + (isGg ? "GG" : "BG") + " to: " + colored);
+                    }
+                    else {
+                        boolean isGg = mode % 2 == 0;
+                        boolean isSpecial = mode >= 4;
+
+                        fileManager.addOption(colored, isGg, isSpecial);
+                        
+                        player.sendMessage("Added new option: " + colored + " to " + (isSpecial ? "special " : "") + (isGg ? "GG" : "BG"));
                     }
 
                     restoreInventory(player);

@@ -4,6 +4,7 @@ import com.wolfdrache.customggbg.commands.BgCommand;
 import com.wolfdrache.customggbg.commands.GgCommand;
 import com.wolfdrache.customggbg.commands.OwnBgCommand;
 import com.wolfdrache.customggbg.commands.OwnGgCommand;
+import com.wolfdrache.customggbg.commands.AddOptionCommand;
 
 import com.wolfdrache.customggbg.listeners.MsgListener;
 
@@ -32,7 +33,7 @@ public final class CustomGgBg extends JavaPlugin {
         this.fileManager = new FileManager(this);
         this.ggReplaceManager = new GgReplaceManager();
         this.optionsGui = new OptionsGui(ggReplaceManager, fileManager);
-        this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this);
+        this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this, fileManager);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
         getServer().getPluginManager().registerEvents(optionsGui, this);
@@ -42,7 +43,7 @@ public final class CustomGgBg extends JavaPlugin {
         registerCommandSafely("bg", new BgCommand(optionsGui));
         registerCommandSafely("owngg", new OwnGgCommand(ggReplaceManager, ownMessageGui));
         registerCommandSafely("ownbg", new OwnBgCommand(ggReplaceManager, ownMessageGui));
-
+        registerCommandSafely("addoption", new AddOptionCommand(ownMessageGui, fileManager));
         getLogger().info("CustomGgBg has been enabled!");
     }
 

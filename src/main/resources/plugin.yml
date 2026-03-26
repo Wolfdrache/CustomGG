@@ -21,6 +21,10 @@ commands:
     description: Sets a custom text to replace the default "bg" message
     usage: /ownbg [message]
     permission: customggbg.ownggbg
+  addoption:
+    description: Adds a new gg/bg/specialGg/specialBg Option to config
+    usage: /addoption [option] [message]
+    permission: customggbg.addoption
 
 permissions:
   customggbg.ownggbg:
@@ -29,4 +33,8 @@ permissions:
 
   customggbg.special:
     description: Allows players to set special custom gg and bg messages that only they can see
+    default: op
+
+  customggbg.addoption:
+    description: Allows players to add new gg/bg/specialGg/specialBg options to the config
     default: op
