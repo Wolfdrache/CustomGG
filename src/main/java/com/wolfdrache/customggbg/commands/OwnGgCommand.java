@@ -33,7 +33,7 @@ public class OwnGgCommand implements TabExecutor {
             return true;
         }
         if (args.length == 0) {
-            ownMessageGui.open(player, "&a&lGG", true);
+            ownMessageGui.open(player, "&a&lGG", 0);
             return true;
         }
 
