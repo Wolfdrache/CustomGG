@@ -8,6 +8,7 @@ import com.wolfdrache.customggbg.commands.OwnGgCommand;
 import com.wolfdrache.customggbg.listeners.MsgListener;
 
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
+import com.wolfdrache.customggbg.managers.FileManager;
 
 import com.wolfdrache.customggbg.ui.OptionsGui;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
@@ -19,6 +20,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class CustomGgBg extends JavaPlugin {
 
     private GgReplaceManager ggReplaceManager;
+    private FileManager fileManager;
     private OptionsGui optionsGui;
     private OwnMessageGui ownMessageGui;
 
@@ -27,8 +29,9 @@ public final class CustomGgBg extends JavaPlugin {
         saveResource("ggOptions.yml", false);
         saveResource("specialOptions.yml", false);
 
+        this.fileManager = new FileManager(this);
         this.ggReplaceManager = new GgReplaceManager();
-        this.optionsGui = new OptionsGui(ggReplaceManager, this);
+        this.optionsGui = new OptionsGui(ggReplaceManager, fileManager);
         this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);

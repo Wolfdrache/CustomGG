@@ -1,11 +1,10 @@
 package com.wolfdrache.customggbg.ui;
 
+import com.wolfdrache.customggbg.managers.FileManager;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -14,13 +13,10 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.Map;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -28,7 +24,6 @@ public class OptionsGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
     private final Map<UUID, Boolean> playerOptions = new HashMap<>();
     private final Map<UUID, Integer> playerPages = new HashMap<>();
-    private final Plugin plugin;
     private final int maxSize = 54;
     private final String ggOptionsTitle = ChatColor.translateAlternateColorCodes('&', "&2&lGG Options");
     private final String bgOptionsTitle = ChatColor.translateAlternateColorCodes('&', "&4&lBG Options");
@@ -39,26 +34,19 @@ public class OptionsGui implements Listener {
     private List<String> specialGgOptions;
     private List<String> specialBgOptions;
 
-    private final File optionsFile;
-    private final File specialOptionsFile;
+    private final FileManager fileManager;
 
-    public OptionsGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin) {
+    public OptionsGui(GgReplaceManager ggReplaceManager, FileManager fileManager) {
         this.ggReplaceManager = ggReplaceManager;
-        this.plugin = plugin;
-        this.optionsFile = new File(plugin.getDataFolder(), "ggOptions.yml");
-        this.specialOptionsFile = new File(plugin.getDataFolder(), "specialOptions.yml");
-        loadOptionsFromFile();
+        this.fileManager = fileManager;
     }
 
     private void loadOptionsFromFile() {
-        FileConfiguration optionsConfig = YamlConfiguration.loadConfiguration(optionsFile);
-        FileConfiguration specialOptionsConfig = YamlConfiguration.loadConfiguration(specialOptionsFile);
+        List<String> loadedGgs = fileManager.loadOptions(true);
+        List<String> loadedBgs = fileManager.loadOptions(false);
 
-        List<String> loadedGgs = optionsConfig.getStringList("ggs");
-        List<String> loadedBgs = optionsConfig.getStringList("bgs");
-
-        this.specialGgOptions = specialOptionsConfig.getStringList("specialGgs");
-        this.specialBgOptions = specialOptionsConfig.getStringList("specialBgs");
+        this.specialGgOptions = fileManager.loadSpecialOptions(true);
+        this.specialBgOptions = fileManager.loadSpecialOptions(false);
 
         if (!loadedGgs.isEmpty()) {
             this.ggOptions = loadedGgs;
@@ -75,6 +63,7 @@ public class OptionsGui implements Listener {
     }
 
     public void open(Player player, boolean isGg, int page) {
+        loadOptionsFromFile();
         playerPages.put(player.getUniqueId(), page);
         boolean specialPermission = player.hasPermission("customggbg.specialoptions");
         List<String> options = new ArrayList<>(isGg ? ggOptions : bgOptions);
