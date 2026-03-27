@@ -35,7 +35,7 @@ public class OwnBgCommand implements TabExecutor {
     }
 
         if (args.length == 0) {
-            ownMessageGui.open(player, "&c&lBG", false);
+            ownMessageGui.open(player, "&c&lBG", 1);
             return true;
         }
 

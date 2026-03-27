@@ -5,6 +5,7 @@ import com.comphenix.protocol.events.*;
 import net.wesjd.anvilgui.AnvilGUI;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.managers.ColorButtonManager;
+import com.wolfdrache.customggbg.managers.FileManager;
 
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -14,27 +15,30 @@ import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.util.*;
 
 public class OwnMessageGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
     private final JavaPlugin plugin;
     private final ProtocolManager protocolManager;
+    private final FileManager fileManager;
 
     private final Map<UUID, ItemStack[]> storedInventoryItems = new HashMap<>();
     private final Map<UUID, String> currentText = new HashMap<>();
-    private final Map<UUID, Boolean> activMode = new HashMap<>();
+    private final Map<UUID, Integer> activMode = new HashMap<>();
     private final Set<UUID> activeSessions = new HashSet<>();
 
-    public OwnMessageGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin) {
+    public OwnMessageGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin, FileManager fileManager) {
         this.ggReplaceManager = ggReplaceManager;
         this.plugin = plugin;
         this.protocolManager = ProtocolLibrary.getProtocolManager();
+        this.fileManager = fileManager;
 
         registerPacketListener();
     }
 
-    public void open(Player player, String initialText, boolean isGg) {
+    public void open(Player player, String initialText, int mode) {
         storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents().clone());
         player.getInventory().clear();
 
@@ -42,13 +46,13 @@ public class OwnMessageGui implements Listener {
 
         activeSessions.add(player.getUniqueId());
         currentText.put(player.getUniqueId(), initialText);
-        activMode.put(player.getUniqueId(), isGg);
+        activMode.put(player.getUniqueId(), mode);
+        // Mode: 0 = GG, 1 = BG, 2 = add GG, 3 = add BG, 4 = add special GG, 5 = add special BG
 
-
-        buildGui(player, initialText, isGg);
+        buildGui(player, initialText, mode);
     }
 
-    private void buildGui(Player player, String initialText, boolean isGg) {
+    private void buildGui(Player player, String initialText, int mode) {
         new AnvilGUI.Builder()
                 .onClick((slot, snapshot) -> {
 
@@ -56,16 +60,22 @@ public class OwnMessageGui implements Listener {
 
                     String text = currentText.getOrDefault(player.getUniqueId(), "");
 
-                    if (text.isEmpty()) {
-                        player.sendMessage(ChatColor.GREEN + "Please enter a custom " + (isGg ? "GG" : "BG") + " message.");
-                        return List.of();
-                    }
-
                     String colored = ChatColor.translateAlternateColorCodes('&', text);
 
-                    ggReplaceManager.setReplace(player.getUniqueId(), colored, isGg);
+                    if (mode < 2){
+                        boolean isGg = mode == 0;
 
-                    player.sendMessage("Set " + (isGg ? "GG" : "BG") + " to: " + colored);
+                        ggReplaceManager.setReplace(player.getUniqueId(), colored, isGg);
+                        player.sendMessage("Set " + (isGg ? "GG" : "BG") + " to: " + colored);
+                    }
+                    else {
+                        boolean isGg = mode % 2 == 0;
+                        boolean isSpecial = mode >= 4;
+
+                        fileManager.addOption(colored, isGg, isSpecial);
+                        
+                        player.sendMessage("Added new option: " + colored + " to " + (isSpecial ? "special " : "") + (isGg ? "GG" : "BG"));
+                    }
 
                     restoreInventory(player);
                     activeSessions.remove(player.getUniqueId());
@@ -74,7 +84,7 @@ public class OwnMessageGui implements Listener {
                 })
                 .itemOutput(createOutputItem(initialText))
                 .text(initialText)
-                .title("Enter your " + (isGg ? "GG" : "BG") + " text")
+                .title("Enter your " + (mode / 2 == 0 ? "GG" : "BG") + " text")
                 .plugin(plugin)
                 .onClose(state -> {
                     restoreInventory(state.getPlayer());
@@ -172,8 +182,9 @@ public class OwnMessageGui implements Listener {
         currentText.put(id, newText);
 
         Bukkit.getScheduler().runTask(plugin, () -> {
+            int mode = activMode.getOrDefault(id, 0);
             player.closeInventory();
-            open(player, newText, activMode.getOrDefault(id, false));
+            open(player, newText, mode);
         });
 
         updateOutput(player, newText);
