@@ -182,8 +182,9 @@ public class OwnMessageGui implements Listener {
         currentText.put(id, newText);
 
         Bukkit.getScheduler().runTask(plugin, () -> {
+            int mode = activMode.getOrDefault(id, 0);
             player.closeInventory();
-            open(player, newText, activMode.getOrDefault(id, 0));
+            open(player, newText, mode);
         });
 
         updateOutput(player, newText);
