@@ -1,9 +1,11 @@
 package com.wolfdrache.customggbg.commands;
 
+import com.wolfdrache.customggbg.ui.GuiMode;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 import com.wolfdrache.customggbg.managers.FileManager;
 
 import java.util.List;
+import java.util.Map;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -14,7 +16,12 @@ public class AddOptionCommand implements TabExecutor {
 
     private final OwnMessageGui ownMessageGui;
     private final FileManager fileManager;
-    private static final List<String> VALID_OPTIONS = List.of("gg", "bg", "specialgg", "specialbg");
+    private static final Map<String, GuiMode> validModes = Map.of(
+        "gg", GuiMode.AddGG,
+        "bg", GuiMode.AddBG,
+        "specialgg", GuiMode.AddSpecialGG,
+        "specialbg", GuiMode.AddSpecialBG
+    );
 
     public AddOptionCommand(OwnMessageGui ownMessageGui, FileManager fileManager) {
         this.ownMessageGui = ownMessageGui;
@@ -38,13 +45,13 @@ public class AddOptionCommand implements TabExecutor {
         }
         String option = args[0].toLowerCase();
         
-        if (!VALID_OPTIONS.contains(option)) {
+        if (!validModes.containsKey(option)) {
             sender.sendMessage("Invalid option. Valid options are: gg, bg, specialgg, specialbg");
             return true;
         }
 
         if (args.length == 1) {
-            ownMessageGui.open((Player) sender, "add " + option, VALID_OPTIONS.indexOf(option) + 2);
+            ownMessageGui.open((Player) sender, "add " + option, validModes.get(option));
             return true;
         }
 
@@ -60,7 +67,7 @@ public class AddOptionCommand implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        return VALID_OPTIONS.stream()
+        return validModes.keySet().stream()
                 .filter(opt -> opt.startsWith(args[0].toLowerCase()))
                 .toList();
     }

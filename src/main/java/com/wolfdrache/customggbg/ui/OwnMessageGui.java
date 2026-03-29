@@ -26,7 +26,7 @@ public class OwnMessageGui implements Listener {
 
     private final Map<UUID, ItemStack[]> storedInventoryItems = new HashMap<>();
     private final Map<UUID, String> currentText = new HashMap<>();
-    private final Map<UUID, Integer> activMode = new HashMap<>();
+    private final Map<UUID, GuiMode> activeMode = new HashMap<>();
     private final Set<UUID> activeSessions = new HashSet<>();
 
     public OwnMessageGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin, FileManager fileManager) {
@@ -38,7 +38,7 @@ public class OwnMessageGui implements Listener {
         registerPacketListener();
     }
 
-    public void open(Player player, String initialText, int mode) {
+    public void open(Player player, String initialText, GuiMode mode) {
         storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents().clone());
         player.getInventory().clear();
 
@@ -46,13 +46,12 @@ public class OwnMessageGui implements Listener {
 
         activeSessions.add(player.getUniqueId());
         currentText.put(player.getUniqueId(), initialText);
-        activMode.put(player.getUniqueId(), mode);
-        // Mode: 0 = GG, 1 = BG, 2 = add GG, 3 = add BG, 4 = add special GG, 5 = add special BG
+        activeMode.put(player.getUniqueId(), mode);
 
         buildGui(player, initialText, mode);
     }
 
-    private void buildGui(Player player, String initialText, int mode) {
+    private void buildGui(Player player, String initialText, GuiMode mode) {
         new AnvilGUI.Builder()
                 .onClick((slot, snapshot) -> {
 
@@ -62,19 +61,13 @@ public class OwnMessageGui implements Listener {
 
                     String colored = ChatColor.translateAlternateColorCodes('&', text);
 
-                    if (mode < 2){
-                        boolean isGg = mode == 0;
+                    if (!mode.isAdd) {
+                        ggReplaceManager.setReplace(player.getUniqueId(), colored, mode.isGG);
+                        player.sendMessage("Set " + (mode.isGG ? "GG" : "BG") + " to: " + colored);
+                    } else {
+                        fileManager.addOption(colored, mode.isGG, mode.isSpecial);
 
-                        ggReplaceManager.setReplace(player.getUniqueId(), colored, isGg);
-                        player.sendMessage("Set " + (isGg ? "GG" : "BG") + " to: " + colored);
-                    }
-                    else {
-                        boolean isGg = mode % 2 == 0;
-                        boolean isSpecial = mode >= 4;
-
-                        fileManager.addOption(colored, isGg, isSpecial);
-                        
-                        player.sendMessage("Added new option: " + colored + " to " + (isSpecial ? "special " : "") + (isGg ? "GG" : "BG"));
+                        player.sendMessage("Added new option: " + colored + " to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
                     }
 
                     restoreInventory(player);
@@ -84,12 +77,12 @@ public class OwnMessageGui implements Listener {
                 })
                 .itemOutput(createOutputItem(initialText))
                 .text(initialText)
-                .title("Enter your " + (mode / 2 == 0 ? "GG" : "BG") + " text")
+                .title("Enter your " + (mode.isGG ? "GG" : "BG") + " text")
                 .plugin(plugin)
                 .onClose(state -> {
                     restoreInventory(state.getPlayer());
                     activeSessions.remove(state.getPlayer().getUniqueId());
-                    activMode.remove(state.getPlayer().getUniqueId());
+                    activeMode.remove(state.getPlayer().getUniqueId());
                 })
                 .open(player);
     }
@@ -182,7 +175,7 @@ public class OwnMessageGui implements Listener {
         currentText.put(id, newText);
 
         Bukkit.getScheduler().runTask(plugin, () -> {
-            int mode = activMode.getOrDefault(id, 0);
+            GuiMode mode = activeMode.getOrDefault(id, GuiMode.GG);
             player.closeInventory();
             open(player, newText, mode);
         });
