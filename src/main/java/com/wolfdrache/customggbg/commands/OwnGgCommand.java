@@ -23,12 +23,11 @@ public class OwnGgCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args){
-        if (!(sender instanceof Player)) {
+        if (!(sender instanceof Player player)) {
             sender.sendMessage("This command can only be used by players.");
             return true;
         }
 
-        Player player = (Player) sender;
         if (!player.hasPermission("customggbg.ownggbg")) {
             player.sendMessage(ChatColor.RED + "You don't have permission to use this command.");
             return true;

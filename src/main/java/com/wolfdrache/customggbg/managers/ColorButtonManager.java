@@ -8,7 +8,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.Arrays;
 
-public abstract class ColorButtonManager {
+public class ColorButtonManager {
     // 🎨 COLOR BLOCKS
     public static void giveColorBlocks(Player player) {
         addColorBlock(player, 10, Material.BLUE_WOOL, "&9&l", ChatColor.BLUE + "Blue");
