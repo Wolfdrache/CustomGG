@@ -14,8 +14,8 @@ import com.wolfdrache.customggbg.managers.FileManager;
 import com.wolfdrache.customggbg.ui.OptionsGui;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.command.TabExecutor;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class CustomGgBg extends JavaPlugin {
@@ -52,12 +52,13 @@ public final class CustomGgBg extends JavaPlugin {
         getLogger().info("CustomGgBg has been disabled!");
     }
 
-    private void registerCommandSafely(String name, CommandExecutor executor) {
+    private void registerCommandSafely(String name, TabExecutor executor) {
         PluginCommand pluginCommand = getCommand(name);
         if (pluginCommand == null) {
             getLogger().severe("Command '/" + name + "' is missing in plugin.yml and was not registered.");
             return;
         }
         pluginCommand.setExecutor(executor);
+        pluginCommand.setTabCompleter(executor);
     }
 }
