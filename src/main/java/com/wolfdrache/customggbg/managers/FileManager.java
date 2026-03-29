@@ -2,17 +2,20 @@ package com.wolfdrache.customggbg.managers;
 
 import java.io.File;
 import java.util.List;
+import java.util.logging.Level;
 
+import com.wolfdrache.customggbg.CustomGgBg;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.java.JavaPlugin;
 
 public class FileManager {
     private final File optionsFile;
     private final File specialOptionsFile;
+    private final CustomGgBg plugin;
 
-    public FileManager(JavaPlugin plugin) {
+    public FileManager(CustomGgBg plugin) {
         this.optionsFile = new File(plugin.getDataFolder(), "ggOptions.yml");
         this.specialOptionsFile = new File(plugin.getDataFolder(), "specialOptions.yml");
+        this.plugin = plugin;
     }
 
     public List<String> loadOptions(boolean isGg) {
@@ -35,7 +38,7 @@ public class FileManager {
         try {
             config.save(targetFile);
         } catch (Exception e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.WARNING, "Couldn't save " + (isSpecial ? "special" : "") + " GG/BG Options: ", e);
         }
     }
 }
