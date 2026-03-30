@@ -28,6 +28,28 @@ public class OptionsGui implements Listener {
     private final String ggOptionsTitle = ChatColor.translateAlternateColorCodes('&', "&2&lGG Options");
     private final String bgOptionsTitle = ChatColor.translateAlternateColorCodes('&', "&4&lBG Options");
 
+    private final List<String> defaultGgOptions = List.of(
+            "&2&lGGs",
+            "&a&lGood &2&lGame",
+            "&2&lGutes &a&lSpiel",
+            "&2&lGG &5&leZ",
+            "&a&lGG &6&lwp",
+            "&e&lWell &6&lPlayed",
+            "&6&lDie Coins",
+            "&3&lSkill"
+    );
+    private final List<String> defaultBgOptions = List.of(
+            "&4&lBGs",
+            "&c&lBad &4&lGame",
+            "&4&lSchlechtes &c&lSpiel",
+            "&4&lF&kuck&4&l!",
+            "&7&lHacker&4&l!!!",
+            "&7&lEs hat gelagged",
+            "&5&lUnverdient",
+            "&3&lIch habe doch getroffen!",
+            "&d&lKnapp"
+    );
+
     private List<String> ggOptions;
     private List<String> bgOptions;
 
@@ -52,13 +74,13 @@ public class OptionsGui implements Listener {
             this.ggOptions = loadedGgs;
         }
         else{
-            ggOptions = loadDefaultOptions(true);
+            ggOptions = defaultGgOptions;
         }
         if (!loadedBgs.isEmpty()) {
             this.bgOptions = loadedBgs;
         }
         else{
-            bgOptions = loadDefaultOptions(false);
+            bgOptions = defaultBgOptions;
         }
     }
 
@@ -169,32 +191,5 @@ public class OptionsGui implements Listener {
             item.setItemMeta(meta);
         }
         return item;
-    }
-
-    private List<String> loadDefaultOptions(boolean isGg) {
-        if (isGg) {
-            return List.of(
-                    "&2&lGGs",
-                    "&a&lGood &2&lGame",
-                    "&2&lGutes &a&lSpiel",
-                    "&2&lGG &5&leZ",
-                    "&a&lGG &6&lwp",
-                    "&e&lWell &6&lPlayed",
-                    "&6&lDie Coins",
-                    "&3&lSkill"
-            );
-        } else {
-            return List.of(
-                    "&4&lBGs",
-                    "&c&lBad &4&lGame",
-                    "&4&lSchlechtes &c&lSpiel",
-                    "&4&lF&kuck&4&l!",
-                    "&7&lHacker&4&l!!!",
-                    "&7&lEs hat gelagged",
-                    "&5&lUnverdient",
-                    "&3&lIch habe doch getroffen!",
-                    "&d&lKnapp"
-            );
-        }
     }
 }
