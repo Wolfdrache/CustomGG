@@ -23,10 +23,11 @@ public class OwnMessageGui implements Listener {
     private final ProtocolManager protocolManager;
     private final FileManager fileManager;
 
-    private final Map<UUID, ItemStack[]> storedInventoryItems = new HashMap<>();
-    private final Map<UUID, String> currentText = new HashMap<>();
-    private final Map<UUID, GuiMode> activeMode = new HashMap<>();
-    private final Set<UUID> activeSessions = new HashSet<>();
+    // private final Map<UUID, ItemStack[]> storedInventoryItems = new HashMap<>();
+    // private final Map<UUID, String> currentText = new HashMap<>();
+    // private final Map<UUID, GuiMode> activeMode = new HashMap<>();
+    // private final Set<UUID> activeSessions = new HashSet<>();
+    private final Map<UUID, GuiData> pendingGuiData = new HashMap<>();
 
     public OwnMessageGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin, FileManager fileManager) {
         this.ggReplaceManager = ggReplaceManager;
@@ -38,14 +39,15 @@ public class OwnMessageGui implements Listener {
     }
 
     public void open(Player player, String initialText, GuiMode mode) {
-        storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents().clone());
+        // storedInventoryItems.put(player.getUniqueId(), player.getInventory().getContents().clone());
+        pendingGuiData.put(player.getUniqueId(), new GuiData(initialText, mode, player.getInventory().getContents().clone()));
         player.getInventory().clear();
 
         ColorButtonManager.giveColorBlocks(player);
 
-        activeSessions.add(player.getUniqueId());
-        currentText.put(player.getUniqueId(), initialText);
-        activeMode.put(player.getUniqueId(), mode);
+        // activeSessions.add(player.getUniqueId());
+        // currentText.put(player.getUniqueId(), initialText);
+        // activeMode.put(player.getUniqueId(), mode);
 
         buildGui(player, initialText, mode);
     }
@@ -56,7 +58,8 @@ public class OwnMessageGui implements Listener {
 
                     if (slot != AnvilGUI.Slot.OUTPUT) return List.of();
 
-                    String text = currentText.getOrDefault(player.getUniqueId(), "");
+                    // String text = currentText.getOrDefault(player.getUniqueId(), "");
+                    String text = pendingGuiData.getOrDefault(player.getUniqueId(), new GuiData("", mode, new ItemStack[0])).getText();
 
                     String colored = ChatColor.translateAlternateColorCodes('&', text);
 
@@ -70,7 +73,8 @@ public class OwnMessageGui implements Listener {
                     }
 
                     restoreInventory(player);
-                    activeSessions.remove(player.getUniqueId());
+                    // activeSessions.remove(player.getUniqueId());
+                    pendingGuiData.remove(player.getUniqueId());
 
                     return List.of(AnvilGUI.ResponseAction.close());
                 })
@@ -79,9 +83,10 @@ public class OwnMessageGui implements Listener {
                 .title("Enter your " + (mode.isGG ? "GG" : "BG") + " text")
                 .plugin(plugin)
                 .onClose(state -> {
-                    restoreInventory(state.getPlayer());
-                    activeSessions.remove(state.getPlayer().getUniqueId());
-                    activeMode.remove(state.getPlayer().getUniqueId());
+                    // restoreInventory(state.getPlayer());
+                    // activeSessions.remove(state.getPlayer().getUniqueId());
+                    // activeMode.remove(state.getPlayer().getUniqueId());
+                    pendingGuiData.remove(state.getPlayer().getUniqueId());
                 })
                 .open(player);
     }
@@ -96,10 +101,15 @@ public class OwnMessageGui implements Listener {
                 Player player = event.getPlayer();
                 UUID id = player.getUniqueId();
 
-                if (!activeSessions.contains(id)) return;
+                // if (!activeSessions.contains(id)) return;
+                if (!pendingGuiData.containsKey(id)) return;
 
                 String text = event.getPacket().getStrings().read(0);
-                currentText.put(id, text);
+                // currentText.put(id, text);
+                GuiData data = pendingGuiData.get(id);
+                if (data != null) {
+                    data.setText(text);
+                }
 
                 Bukkit.getScheduler().runTask(plugin, () -> updateOutput(player, text));
             }
@@ -127,9 +137,14 @@ public class OwnMessageGui implements Listener {
     private void restoreInventory(Player player) {
         UUID id = player.getUniqueId();
 
-        if (storedInventoryItems.containsKey(id)) {
-            player.getInventory().setContents(storedInventoryItems.get(id));
-            storedInventoryItems.remove(id);
+        // if (storedInventoryItems.containsKey(id)) {
+        //     player.getInventory().setContents(storedInventoryItems.get(id));
+        //     storedInventoryItems.remove(id);
+        // }
+
+        if(pendingGuiData.containsKey(id)) {
+            player.getInventory().setContents(pendingGuiData.get(id).getInventoryItems());
+            pendingGuiData.remove(id);
         }
     }
 
@@ -138,7 +153,8 @@ public class OwnMessageGui implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
         UUID id = player.getUniqueId();
-        if (!activeSessions.contains(id)) return;
+        // if (!activeSessions.contains(id)) return;
+        if (!pendingGuiData.containsKey(id)) return;
 
         if (event.getClickedInventory() == null ||
                 event.getClickedInventory() != player.getInventory()) {
@@ -160,7 +176,8 @@ public class OwnMessageGui implements Listener {
 
         String code = ChatColor.stripColor(lore.get(1));
 
-        String current = currentText.getOrDefault(id, "&a&lGG");
+        // String current = currentText.getOrDefault(id, "&a&lGG");
+        String current = pendingGuiData.getOrDefault(id, new GuiData("&a&lGG", GuiMode.GG, new ItemStack[0])).getText();
         if (current.length() == 1)
             current = code;
         else if (!current.contains("&")){
@@ -171,14 +188,44 @@ public class OwnMessageGui implements Listener {
         }
         String newText = current;
 
-        currentText.put(id, newText);
+        // currentText.put(id, newText);
+        GuiData data = pendingGuiData.get(id);
+        if (data != null) {
+            data.setText(newText);
+        }
 
         Bukkit.getScheduler().runTask(plugin, () -> {
-            GuiMode mode = activeMode.getOrDefault(id, GuiMode.GG);
+            // GuiMode mode = activeMode.getOrDefault(id, GuiMode.GG);
+            GuiMode mode = pendingGuiData.getOrDefault(id, new GuiData("", GuiMode.GG, new ItemStack[0])).getMode();
             player.closeInventory();
             open(player, newText, mode);
         });
 
         updateOutput(player, newText);
+    }
+}
+
+final class GuiData {
+    private String text;
+    private GuiMode mode;
+    private ItemStack[] inventoryItems;
+
+    public GuiData(String text, GuiMode mode, ItemStack[] inventoryItems) {
+        this.text = text;
+        this.mode = mode;
+        this.inventoryItems = inventoryItems;
+    }
+
+    public String getText() {
+        return text;
+    }
+    public GuiMode getMode() {
+        return mode;
+    }
+    public ItemStack[] getInventoryItems() {
+        return inventoryItems;
+    }
+    public void setText(String text) {
+        this.text = text;
     }
 }
