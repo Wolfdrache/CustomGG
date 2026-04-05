@@ -1,44 +1,51 @@
 package com.wolfdrache.customggbg.commands;
 
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
-import com.wolfdrache.customggbg.ui.OwnBgGui;
+import com.wolfdrache.customggbg.ui.GuiMode;
+import com.wolfdrache.customggbg.ui.OwnMessageGui;
+
+import java.util.List;
+
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
-public class OwnBgCommand implements CommandExecutor {
+public class OwnBgCommand implements TabExecutor {
     private final GgReplaceManager ggReplaceManager;
-    private final OwnBgGui ownBgGui;
+    private final OwnMessageGui ownMessageGui;
 
-    public OwnBgCommand(GgReplaceManager ggReplaceManager, OwnBgGui ownBgGui) {
+    public OwnBgCommand(GgReplaceManager ggReplaceManager, OwnMessageGui ownMessageGui) {
         this.ggReplaceManager = ggReplaceManager;
-        this.ownBgGui = ownBgGui;
+        this.ownMessageGui = ownMessageGui;
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args){
-        if (!(sender instanceof Player)) {
+        if (!(sender instanceof Player player)) {
             sender.sendMessage("This command can only be used by players.");
             return true;
         }
 
-        Player player = (Player) sender;
-        
         if (!player.hasPermission("customggbg.ownggbg")) {
         player.sendMessage(ChatColor.RED + "You don't have permission to use this command.");
         return true;
     }
 
         if (args.length == 0) {
-            ownBgGui.open(player, "&c&lBG");
+            ownMessageGui.open(player, "&c&lBG", GuiMode.BG);
             return true;
         }
 
         String message = String.join(" ", args);
-        ggReplaceManager.replaceBg(player.getUniqueId(), message);
+        ggReplaceManager.setReplace(player.getUniqueId(), message, false);
         player.sendMessage(ChatColor.translateAlternateColorCodes('&', "Your custom BG message has been set to: " + message));
         return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        return List.of();
     }
 }
