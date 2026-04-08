@@ -60,15 +60,14 @@ public class OwnMessageGui implements Listener {
 
                     String colored = ChatColor.translateAlternateColorCodes('&', text);
 
-                    if (!mode.isAdd) {
+                    if (mode.isAdd) {
+                        fileManager.addOption(new ReplaceTextModel(colored, mode.isGG, mode.isSpecial));
+                        player.sendMessage("Added new option: " + colored + " to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
+                    } else if (mode.isEdit){
+                        editGui.reopen(player, new ReplaceTextModel(colored, mode.isGG, mode.isSpecial));
+                    } else {
                         ggReplaceManager.setReplace(player.getUniqueId(), colored, mode.isGG);
                         player.sendMessage("Set " + (mode.isGG ? "GG" : "BG") + " to: " + colored);
-                    } else if (mode.isEdit){
-                        editGui.reopen(player, new ReplaceTextModel(initialText, mode.isGG, mode.isSpecial));
-                    } else {
-                        fileManager.addOption(new ReplaceTextModel(colored, mode.isGG, mode.isSpecial));
-
-                        player.sendMessage("Added new option: " + colored + " to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
                     }
 
                     restoreInventory(player);

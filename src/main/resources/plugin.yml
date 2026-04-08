@@ -26,8 +26,8 @@ commands:
     usage: /addoption [option] [message]
     permission: customggbg.addoption
   editoption:
-    description: Edits an existing gg/bg/specialGg/specialBg Option in config
-    usage: /editoption [option] [new message]
+    description: Edits an existing gg/bg Option in config (or a specialGg/specialBg option if the player has permission)
+    usage: /editoption [option]
     permission: customggbg.editoption
 
 permissions:
