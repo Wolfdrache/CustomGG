@@ -3,6 +3,7 @@ package com.wolfdrache.customggbg.commands;
 import com.wolfdrache.customggbg.ui.GuiMode;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 import com.wolfdrache.customggbg.managers.FileManager;
+import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
 import java.util.List;
 import java.util.Map;
@@ -59,7 +60,7 @@ public class AddOptionCommand implements TabExecutor {
 
         boolean isGg = option.contains("gg");
         boolean isSpecial = option.contains("special");
-        fileManager.addOption(message, isGg, isSpecial);
+        fileManager.addOption(new ReplaceTextModel(message, isGg, isSpecial));
 
         sender.sendMessage("Option '" + option + "' with message '" + message + "' has been added.");
         return true;

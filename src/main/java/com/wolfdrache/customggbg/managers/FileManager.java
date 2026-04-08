@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.logging.Level;
 
 import com.wolfdrache.customggbg.CustomGgBg;
+import com.wolfdrache.customggbg.model.ReplaceTextModel;
+
 import org.bukkit.configuration.file.YamlConfiguration;
 
 public class FileManager {
@@ -28,17 +30,42 @@ public class FileManager {
         return isGg ? config.getStringList("specialGgs") : config.getStringList("specialBgs");
     }
 
-    public void addOption(String newOption, boolean isGg, boolean isSpecial) {
-        File targetFile = isSpecial ? specialOptionsFile : optionsFile;
+    public void addOption(ReplaceTextModel optionModel) {
+        File targetFile = optionModel.getIsSpecial() ? specialOptionsFile : optionsFile;
         YamlConfiguration config = YamlConfiguration.loadConfiguration(targetFile);
-        String key = isGg ? (isSpecial ? "specialGgs" : "ggs") : (isSpecial ? "specialBgs" : "bgs");
+        String key = optionModel.getIsGg()
+                ? (optionModel.getIsSpecial() ? "specialGgs" : "ggs")
+                : (optionModel.getIsSpecial() ? "specialBgs" : "bgs");
         List<String> options = config.getStringList(key);
-        options.add(newOption);
+        options.add(optionModel.getText());
         config.set(key, options);
         try {
             config.save(targetFile);
         } catch (Exception e) {
-            plugin.getLogger().log(Level.WARNING, "Couldn't save " + (isSpecial ? "special" : "") + " GG/BG Options: ", e);
+            plugin.getLogger().log(Level.WARNING, "Couldn't save " + (optionModel.getIsSpecial() ? "special" : "") + " GG/BG Options: ", e);
+        }
+    }
+    
+    public void removeOption(ReplaceTextModel optionModel) {
+        File targetFile = optionModel.getIsSpecial() ? specialOptionsFile : optionsFile;
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(targetFile);
+        String key = optionModel.getIsGg()
+        ? (optionModel.getIsSpecial() ? "specialGgs" : "ggs")
+        : (optionModel.getIsSpecial() ? "specialBgs" : "bgs");
+        List<String> options = config.getStringList(key);
+        options.remove(optionModel.getText());
+        config.set(key, options);
+        try {
+            config.save(targetFile);
+        } catch (Exception e) {
+            plugin.getLogger().log(Level.WARNING, "Couldn't save " + (optionModel.getIsSpecial() ? "special" : "") + " GG/BG Options: ", e);
+        }
+    }
+
+    public void replaceTextModel(ReplaceTextModel original, ReplaceTextModel edited) {
+        if (!original.getText().equals(edited.getText()) || original.getIsGg() != edited.getIsGg() || original.getIsSpecial() != edited.getIsSpecial()) {
+            removeOption(original);
+            addOption(edited);
         }
     }
 }

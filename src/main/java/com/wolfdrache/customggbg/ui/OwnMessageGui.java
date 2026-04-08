@@ -6,6 +6,7 @@ import net.wesjd.anvilgui.AnvilGUI;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.managers.ColorButtonManager;
 import com.wolfdrache.customggbg.managers.FileManager;
+import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -57,7 +58,7 @@ public class OwnMessageGui implements Listener {
                         ggReplaceManager.setReplace(player.getUniqueId(), colored, mode.isGG);
                         player.sendMessage("Set " + (mode.isGG ? "GG" : "BG") + " to: " + colored);
                     } else {
-                        fileManager.addOption(colored, mode.isGG, mode.isSpecial);
+                        fileManager.addOption(new ReplaceTextModel(colored, mode.isGG, mode.isSpecial));
 
                         player.sendMessage("Added new option: " + colored + " to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
                     }
