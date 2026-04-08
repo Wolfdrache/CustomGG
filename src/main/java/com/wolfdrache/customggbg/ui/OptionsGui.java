@@ -178,7 +178,7 @@ public class OptionsGui implements Listener {
             }
             if (mode.isEdit){
                 String option = clickedItem.getItemMeta().getDisplayName();
-                editGui.open(player, new ReplaceTextModel(option, mode.isGG, clickedItem.getType() == Material.NAME_TAG));
+                editGui.firstOpen(player, new ReplaceTextModel(option, mode.isGG, clickedItem.getType() == Material.NAME_TAG));
                 return;
             }
             String option = clickedItem.getItemMeta().getDisplayName();

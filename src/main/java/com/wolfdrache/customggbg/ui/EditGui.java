@@ -21,6 +21,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import com.wolfdrache.customggbg.managers.FileManager;
+import com.wolfdrache.customggbg.model.OwnMsgGuiMode;
 import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
 public class EditGui implements Listener {
@@ -30,26 +31,32 @@ public class EditGui implements Listener {
     private final Map<UUID, ReplaceTextModel> playerOriginalModel = new HashMap<>();
     private final Map<UUID, ReplaceTextModel> playerEditingModel = new HashMap<>();
 
-    public EditGui(FileManager fileManager) {
+    private final OwnMessageGui ownMessageGui;
+
+    public EditGui(FileManager fileManager, OwnMessageGui ownMessageGui) {
         this.fileManager = fileManager;
+        this.ownMessageGui = ownMessageGui;
+    }
+
+    public void reopen(Player player, ReplaceTextModel newModel) {
+        playerEditingModel.put(player.getUniqueId(), newModel);
+        open(player, newModel);
+    }
+
+    public void firstOpen(Player player, ReplaceTextModel model) {
+        playerOriginalModel.put(player.getUniqueId(), model);
+        open(player, model);
     }
     
-    public void open(Player player, ReplaceTextModel originalTextModel) {
+    private void open(Player player, ReplaceTextModel editedTextModel) {
+
+        ReplaceTextModel originalModel = playerOriginalModel.get(player.getUniqueId());
+
         Inventory editInventory = Bukkit.createInventory(null, 27, ChatColor.translateAlternateColorCodes('&', "&6&lEdit Option"));
-        ItemStack originalTextItem;
-        if (originalTextModel.getIsSpecial()){
-            originalTextItem = new ItemStack(Material.NAME_TAG);
-        } else {
-            originalTextItem = new ItemStack(Material.PAPER);
-        }
-        ItemMeta originalTextMeta = originalTextItem.getItemMeta();
-        originalTextMeta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&e&lOriginal Text"));
-        List<String> originalTextLore = new ArrayList<>();
-        originalTextLore.add(ChatColor.GRAY + "Text: " + ChatColor.WHITE + originalTextModel.getText());
-        originalTextLore.add(ChatColor.GRAY + "Type: " + ChatColor.WHITE + (originalTextModel.getIsGg() ? "GG" : "BG"));
-        originalTextLore.add(ChatColor.GRAY + "Special: " + ChatColor.WHITE + (originalTextModel.getIsSpecial() ? "Yes" : "No"));
-        originalTextMeta.setLore(originalTextLore);
-        originalTextItem.setItemMeta(originalTextMeta);
+
+        ItemStack originalTextItem = getModelItem(originalModel);
+
+        ItemStack editedTextItem = getModelItem(editedTextModel);
 
         ItemStack renameItem = new ItemStack(Material.ANVIL);
         ItemMeta renameMeta = renameItem.getItemMeta();
@@ -61,13 +68,13 @@ public class EditGui implements Listener {
         nameTagIsSpecialMeta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&e&lToggle Special"));
         nameTagIsSpecial.setItemMeta(nameTagIsSpecialMeta);
         ItemStack toggleIsSpecial;
-        if (originalTextModel.getIsSpecial()) {
+        if (editedTextModel.getIsSpecial()) {
             toggleIsSpecial = new ItemStack(Material.GREEN_WOOL);
         } else {
             toggleIsSpecial = new ItemStack(Material.RED_WOOL);
         }
         ItemMeta toggleIsSpecialMeta = toggleIsSpecial.getItemMeta();
-        toggleIsSpecialMeta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&e&lIs Special: " + (originalTextModel.getIsSpecial() ? "Yes" : "No")));
+        toggleIsSpecialMeta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&e&lIs Special: " + (editedTextModel.getIsSpecial() ? "Yes" : "No")));
         toggleIsSpecial.setItemMeta(toggleIsSpecialMeta);
 
         ItemStack saveItem = new ItemStack(Material.EMERALD);
@@ -85,9 +92,15 @@ public class EditGui implements Listener {
             * [00] [01] [02] [03] [04] [05] [06] [07] [08]
             * [09] [10] [11] [12] [13] [14] [15] [16] [17]
             * [18] [19] [20] [21] [22] [23] [24] [25] [26]
+            
+            
+            * [00] [01] [02] [XX] [04] [XX] [06] [07] [08]
+            * [09] [10] [XX] [12] [13] [14] [XX] [XX] [17]
+            * [18] [19] [20] [XX] [22] [XX] [24] [25] [26]
         */
 
-        editInventory.setItem(4, originalTextItem);
+        editInventory.setItem(3, originalTextItem);
+        editInventory.setItem(5, editedTextItem);
         editInventory.setItem(15, nameTagIsSpecial);
         editInventory.setItem(16, toggleIsSpecial);
         editInventory.setItem(11, renameItem);
@@ -109,14 +122,19 @@ public class EditGui implements Listener {
 
         String displayName = clickedItem.getItemMeta().getDisplayName();
         if (displayName.equals(ChatColor.translateAlternateColorCodes('&', "&e&lRename Option"))) {
-            // Handle rename logic
+            ReplaceTextModel editingModel;
+            if (!playerEditingModel.containsKey(player.getUniqueId())){
+                editingModel = playerOriginalModel.get(player.getUniqueId());
+            } else {
+                editingModel = playerEditingModel.get(player.getUniqueId());
+            }
+            openRenameGui(player, editingModel);
         } else if (displayName.equals(ChatColor.translateAlternateColorCodes('&', "&e&lToggle Special"))) {
             toggleIsSpecial(player);
         } else if (displayName.equals(ChatColor.translateAlternateColorCodes('&', "&a&lSave Changes"))) {
             saveChanges(player);
         } else if (displayName.equals(ChatColor.translateAlternateColorCodes('&', "&c&lCancel"))) {
             player.closeInventory();
-            resetPlayer(player);
         }
     }
 
@@ -125,24 +143,46 @@ public class EditGui implements Listener {
         Player player = (Player) event.getPlayer();
         if (!event.getView().getTitle().equals(ChatColor.translateAlternateColorCodes('&', "&6&lEdit Option"))) return;
         
-        resetPlayer(player);
+        playerEditingModel.remove(player.getUniqueId());
     }
 
+
+    private void openRenameGui(Player player, ReplaceTextModel model) {
+        player.closeInventory();
+        if (model.getIsSpecial()) {
+            ownMessageGui.open(player, model.getText(), model.getIsGg() ? OwnMsgGuiMode.EditSpecialGG : OwnMsgGuiMode.EditSpecialBG);
+        } else {
+            ownMessageGui.open(player, model.getText(), model.getIsGg() ? OwnMsgGuiMode.EditGG : OwnMsgGuiMode.EditBG);
+        }
+    }
+
+    private ItemStack getModelItem(ReplaceTextModel model) {
+        ItemStack item;
+        if (model.getIsSpecial()) {
+            item = new ItemStack(Material.NAME_TAG);
+        } else {
+            item = new ItemStack(Material.PAPER);
+        }
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', model.getText()));
+        List<String> lore = new ArrayList<>();
+        lore.add(ChatColor.GRAY + "Type: " + ChatColor.WHITE + (model.getIsGg() ? "GG" : "BG"));
+        lore.add(ChatColor.GRAY + "Special: " + ChatColor.WHITE + (model.getIsSpecial() ? "Yes" : "No"));
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+        return item;
+    }
 
     private void saveChanges(Player player) {
         ReplaceTextModel originalModel = playerOriginalModel.get(player.getUniqueId());
         ReplaceTextModel editingModel = playerEditingModel.get(player.getUniqueId());
         if (editingModel == null) return;
 
-        fileManager.replaceTextModel(originalModel,editingModel);
+        fileManager.replaceTextModel(originalModel, editingModel);
         player.closeInventory();
         player.sendMessage(ChatColor.GREEN + "Changes saved successfully!");
-        resetPlayer(player);
-    }
-
-    private void resetPlayer(Player player) {
-        playerEditingModel.remove(player.getUniqueId());
         playerOriginalModel.remove(player.getUniqueId());
+        playerEditingModel.remove(player.getUniqueId());
     }
 
     private void toggleIsSpecial(Player player) {
@@ -158,5 +198,6 @@ public class EditGui implements Listener {
         toggleIsSpecialMeta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&e&lIs Special: " + (editingModel.getIsSpecial() ? "Yes" : "No")));
         player.getOpenInventory().getItem(16).setItemMeta(toggleIsSpecialMeta);
         playerEditingModel.put(player.getUniqueId(), editingModel);
+        player.getOpenInventory().setItem(5, getModelItem(editingModel));
     }
 }

@@ -33,9 +33,10 @@ public final class CustomGgBg extends JavaPlugin {
 
         this.fileManager = new FileManager(this);
         this.ggReplaceManager = new GgReplaceManager();
-        this.editGui = new EditGui(fileManager);
         this.optionsGui = new OptionsGui(ggReplaceManager, fileManager, editGui);
         this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this, fileManager);
+        this.editGui = new EditGui(fileManager, ownMessageGui);
+        ownMessageGui.setEditGui(editGui);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
         getServer().getPluginManager().registerEvents(optionsGui, this);

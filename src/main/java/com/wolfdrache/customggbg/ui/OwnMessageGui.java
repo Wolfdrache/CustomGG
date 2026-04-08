@@ -24,6 +24,7 @@ public class OwnMessageGui implements Listener {
     private final JavaPlugin plugin;
     private final ProtocolManager protocolManager;
     private final FileManager fileManager;
+    private EditGui editGui;
 
     private final Map<UUID, GuiData> pendingGuiData = new HashMap<>();
 
@@ -34,6 +35,10 @@ public class OwnMessageGui implements Listener {
         this.fileManager = fileManager;
 
         registerPacketListener();
+    }
+
+    public void setEditGui(EditGui editGui) {
+        this.editGui = editGui;
     }
 
     public void open(Player player, String initialText, OwnMsgGuiMode mode) {
@@ -58,6 +63,8 @@ public class OwnMessageGui implements Listener {
                     if (!mode.isAdd) {
                         ggReplaceManager.setReplace(player.getUniqueId(), colored, mode.isGG);
                         player.sendMessage("Set " + (mode.isGG ? "GG" : "BG") + " to: " + colored);
+                    } else if (mode.isEdit){
+                        editGui.reopen(player, new ReplaceTextModel(initialText, mode.isGG, mode.isSpecial));
                     } else {
                         fileManager.addOption(new ReplaceTextModel(colored, mode.isGG, mode.isSpecial));
 
