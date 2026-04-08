@@ -1,5 +1,6 @@
 package com.wolfdrache.customggbg.commands;
 
+import com.wolfdrache.customggbg.model.OptionGuiMode;
 import com.wolfdrache.customggbg.ui.OptionsGui;
 
 import java.util.List;
@@ -25,7 +26,7 @@ public class BgCommand implements TabExecutor {
         }
 
         if (args.length == 0) {
-            optionsGui.open(player, false, 1);
+            optionsGui.open(player, OptionGuiMode.BG, 1);
             return true;
         }
         return true;

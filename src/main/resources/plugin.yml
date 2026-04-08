@@ -25,6 +25,10 @@ commands:
     description: Adds a new gg/bg/specialGg/specialBg Option to config
     usage: /addoption [option] [message]
     permission: customggbg.addoption
+  editoption:
+    description: Edits an existing gg/bg/specialGg/specialBg Option in config
+    usage: /editoption [option] [new message]
+    permission: customggbg.editoption
 
 permissions:
   customggbg.ownggbg:
@@ -37,4 +41,8 @@ permissions:
 
   customggbg.addoption:
     description: Allows players to add new gg/bg/specialGg/specialBg options to the config
+    default: op
+
+  customggbg.editoption:
+    description: Allows players to edit existing gg/bg/specialGg/specialBg options in the config
     default: op

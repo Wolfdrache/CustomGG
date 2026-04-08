@@ -6,6 +6,7 @@ import net.wesjd.anvilgui.AnvilGUI;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.managers.ColorButtonManager;
 import com.wolfdrache.customggbg.managers.FileManager;
+import com.wolfdrache.customggbg.model.OwnMsgGuiMode;
 import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
 import org.bukkit.*;
@@ -35,7 +36,7 @@ public class OwnMessageGui implements Listener {
         registerPacketListener();
     }
 
-    public void open(Player player, String initialText, GuiMode mode) {
+    public void open(Player player, String initialText, OwnMsgGuiMode mode) {
         pendingGuiData.put(player.getUniqueId(), new GuiData(initialText, mode, player.getInventory().getContents().clone()));
         player.getInventory().clear();
 
@@ -44,7 +45,7 @@ public class OwnMessageGui implements Listener {
         buildGui(player, initialText, mode);
     }
 
-    private void buildGui(Player player, String initialText, GuiMode mode) {
+    private void buildGui(Player player, String initialText, OwnMsgGuiMode mode) {
         new AnvilGUI.Builder()
                 .onClick((slot, snapshot) -> {
 
@@ -156,7 +157,7 @@ public class OwnMessageGui implements Listener {
 
         String code = ChatColor.stripColor(lore.get(1));
 
-        String current = pendingGuiData.getOrDefault(id, new GuiData("&a&lGG", GuiMode.GG, new ItemStack[0])).getText();
+        String current = pendingGuiData.getOrDefault(id, new GuiData("&a&lGG", OwnMsgGuiMode.GG, new ItemStack[0])).getText();
         if (current.length() == 1)
             current = code;
         else if (!current.contains("&")){
@@ -173,7 +174,7 @@ public class OwnMessageGui implements Listener {
         }
 
         Bukkit.getScheduler().runTask(plugin, () -> {
-            GuiMode mode = pendingGuiData.getOrDefault(id, new GuiData("", GuiMode.GG, new ItemStack[0])).getMode();
+            OwnMsgGuiMode mode = pendingGuiData.getOrDefault(id, new GuiData("", OwnMsgGuiMode.GG, new ItemStack[0])).getMode();
             player.closeInventory();
             open(player, newText, mode);
         });
@@ -184,10 +185,10 @@ public class OwnMessageGui implements Listener {
 
 final class GuiData {
     private String text;
-    private GuiMode mode;
+    private OwnMsgGuiMode mode;
     private ItemStack[] inventoryItems;
 
-    public GuiData(String text, GuiMode mode, ItemStack[] inventoryItems) {
+    public GuiData(String text, OwnMsgGuiMode mode, ItemStack[] inventoryItems) {
         this.text = text;
         this.mode = mode;
         this.inventoryItems = inventoryItems;
@@ -196,7 +197,7 @@ final class GuiData {
     public String getText() {
         return text;
     }
-    public GuiMode getMode() {
+    public OwnMsgGuiMode getMode() {
         return mode;
     }
     public ItemStack[] getInventoryItems() {

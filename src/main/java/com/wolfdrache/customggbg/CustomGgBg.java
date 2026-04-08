@@ -10,7 +10,7 @@ import com.wolfdrache.customggbg.listeners.MsgListener;
 
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.managers.FileManager;
-
+import com.wolfdrache.customggbg.ui.EditGui;
 import com.wolfdrache.customggbg.ui.OptionsGui;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 
@@ -24,6 +24,7 @@ public final class CustomGgBg extends JavaPlugin {
     private FileManager fileManager;
     private OptionsGui optionsGui;
     private OwnMessageGui ownMessageGui;
+    private EditGui editGui;
 
     @Override
     public void onEnable() {
@@ -32,12 +33,14 @@ public final class CustomGgBg extends JavaPlugin {
 
         this.fileManager = new FileManager(this);
         this.ggReplaceManager = new GgReplaceManager();
-        this.optionsGui = new OptionsGui(ggReplaceManager, fileManager);
+        this.editGui = new EditGui(fileManager);
+        this.optionsGui = new OptionsGui(ggReplaceManager, fileManager, editGui);
         this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this, fileManager);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
         getServer().getPluginManager().registerEvents(optionsGui, this);
         getServer().getPluginManager().registerEvents(ownMessageGui, this);
+        getServer().getPluginManager().registerEvents(editGui, this);
 
         registerCommandSafely("gg", new GgCommand(optionsGui));
         registerCommandSafely("bg", new BgCommand(optionsGui));

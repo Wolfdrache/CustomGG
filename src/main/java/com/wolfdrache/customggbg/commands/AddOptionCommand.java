@@ -1,8 +1,8 @@
 package com.wolfdrache.customggbg.commands;
 
-import com.wolfdrache.customggbg.ui.GuiMode;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 import com.wolfdrache.customggbg.managers.FileManager;
+import com.wolfdrache.customggbg.model.OwnMsgGuiMode;
 import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
 import java.util.List;
@@ -17,11 +17,11 @@ public class AddOptionCommand implements TabExecutor {
 
     private final OwnMessageGui ownMessageGui;
     private final FileManager fileManager;
-    private static final Map<String, GuiMode> validModes = Map.of(
-        "gg", GuiMode.AddGG,
-        "bg", GuiMode.AddBG,
-        "specialgg", GuiMode.AddSpecialGG,
-        "specialbg", GuiMode.AddSpecialBG
+    private static final Map<String, OwnMsgGuiMode> validModes = Map.of(
+        "gg", OwnMsgGuiMode.AddGG,
+        "bg", OwnMsgGuiMode.AddBG,
+        "specialgg", OwnMsgGuiMode.AddSpecialGG,
+        "specialbg", OwnMsgGuiMode.AddSpecialBG
     );
 
     public AddOptionCommand(OwnMessageGui ownMessageGui, FileManager fileManager) {

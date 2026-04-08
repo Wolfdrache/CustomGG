@@ -2,6 +2,9 @@ package com.wolfdrache.customggbg.ui;
 
 import com.wolfdrache.customggbg.managers.FileManager;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
+import com.wolfdrache.customggbg.model.OptionGuiMode;
+import com.wolfdrache.customggbg.model.ReplaceTextModel;
+
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -22,7 +25,7 @@ import java.util.HashMap;
 
 public class OptionsGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
-    private final Map<UUID, Boolean> playerOptions = new HashMap<>();
+    private final Map<UUID, OptionGuiMode> playerOptions = new HashMap<>();
     private final Map<UUID, Integer> playerPages = new HashMap<>();
     private final int maxSize = 54;
     private final String ggOptionsTitle = ChatColor.translateAlternateColorCodes('&', "&2&lGG Options");
@@ -58,9 +61,12 @@ public class OptionsGui implements Listener {
 
     private final FileManager fileManager;
 
-    public OptionsGui(GgReplaceManager ggReplaceManager, FileManager fileManager) {
+    private final EditGui editGui;
+
+    public OptionsGui(GgReplaceManager ggReplaceManager, FileManager fileManager, EditGui editGui) {
         this.ggReplaceManager = ggReplaceManager;
         this.fileManager = fileManager;
+        this.editGui = editGui;
     }
 
     private void loadOptionsFromFile() {
@@ -84,25 +90,25 @@ public class OptionsGui implements Listener {
         }
     }
 
-    public void open(Player player, boolean isGg, int page) {
+    public void open(Player player, OptionGuiMode mode, int page) {
         loadOptionsFromFile();
         playerPages.put(player.getUniqueId(), page);
+        playerOptions.put(player.getUniqueId(), mode);
         boolean specialPermission = player.hasPermission("customggbg.specialoptions");
-        List<String> options = new ArrayList<>(isGg ? ggOptions : bgOptions);
+        List<String> options = new ArrayList<>(mode.isGG ? ggOptions : bgOptions);
         if (specialPermission) {
-            List<String> specialOptions = isGg ? specialGgOptions : specialBgOptions;
+            List<String> specialOptions = mode.isGG ? specialGgOptions : specialBgOptions;
             if (!specialOptions.isEmpty()) {
                 options.addAll(specialOptions);
             }
         }
         if(options.size() <= maxSize){
             int size = ((options.size() - 1) / 9 + 1) * 9;
-            Inventory gui = Bukkit.createInventory(null, size, isGg ? ggOptionsTitle : bgOptionsTitle);
-            playerOptions.put(player.getUniqueId(), isGg);
+            Inventory gui = Bukkit.createInventory(null, size, mode.isGG ? ggOptionsTitle : bgOptionsTitle);
             for (int i = 0; i < options.size(); i++) {
                 Material material = Material.PAPER;
                 if (specialPermission) {
-                    List<String> specialOptions = isGg ? specialGgOptions : specialBgOptions;
+                    List<String> specialOptions = mode.isGG ? specialGgOptions : specialBgOptions;
                     if (specialOptions.contains(options.get(i))) {
                         material = Material.NAME_TAG;
                     }
@@ -117,12 +123,12 @@ public class OptionsGui implements Listener {
         options = options.subList((page - 1) * maxOptionsPerPage, Math.min(page * maxOptionsPerPage, options.size()));
         int size = ((options.size() - 1) / 9 + 1) * 9 + 9;
 
-        Inventory gui = Bukkit.createInventory(null, size, isGg ? ggOptionsTitle+ ": " + page : bgOptionsTitle + ": " + page);
-        playerOptions.put(player.getUniqueId(), isGg);
+        Inventory gui = Bukkit.createInventory(null, size, mode.isGG ? ggOptionsTitle+ ": " + page : bgOptionsTitle + ": " + page);
+        playerOptions.put(player.getUniqueId(), mode);
         for (int i = 0; i < options.size(); i++) {
             Material material = Material.PAPER;
             if (specialPermission) {
-                List<String> specialOptions = isGg ? specialGgOptions : specialBgOptions;
+                List<String> specialOptions = mode.isGG ? specialGgOptions : specialBgOptions;
                 if (specialOptions.contains(options.get(i))) {
                     material = Material.NAME_TAG;
                 }
@@ -142,14 +148,14 @@ public class OptionsGui implements Listener {
     public void OnInventoryClick(InventoryClickEvent event){
         Player player = (Player) event.getWhoClicked();
         UUID playerId = player.getUniqueId();
-        Boolean isGg = playerOptions.get(playerId);
-        if (isGg == null) {
+        OptionGuiMode mode = playerOptions.get(playerId);
+        if (mode == null) {
             return;
         }
-        if ((isGg && event.getView().getTitle().equals(ggOptionsTitle + ": " + playerPages.get(playerId)))
-                || (!isGg && event.getView().getTitle().equals(bgOptionsTitle + ": " + playerPages.get(playerId))
-                || (isGg && event.getView().getTitle().equals(ggOptionsTitle))
-                || (!isGg && event.getView().getTitle().equals(bgOptionsTitle)))) {
+        if ((mode.isGG && event.getView().getTitle().equals(ggOptionsTitle + ": " + playerPages.get(playerId)))
+                || (!mode.isGG && event.getView().getTitle().equals(bgOptionsTitle + ": " + playerPages.get(playerId)))
+                || (mode.isGG && event.getView().getTitle().equals(ggOptionsTitle))
+                || (!mode.isGG && event.getView().getTitle().equals(bgOptionsTitle))) {
 
             if (event.getClickedInventory() == player.getInventory()) {
                 event.setCancelled(true);
@@ -164,15 +170,20 @@ public class OptionsGui implements Listener {
                 player.closeInventory();
                 int page = playerPages.get(playerId);
                 if (event.getSlot() == event.getView().getTopInventory().getSize() - 9) {
-                    open(player, isGg, page - 1);
+                    open(player, mode, page - 1);
                 } else if (event.getSlot() == event.getView().getTopInventory().getSize() - 1) {
-                    open(player, isGg, page + 1);
+                    open(player, mode, page + 1);
                 }
                 return;
             }
+            if (mode.isEdit){
+                String option = clickedItem.getItemMeta().getDisplayName();
+                editGui.open(player, new ReplaceTextModel(option, mode.isGG, clickedItem.getType() == Material.NAME_TAG));
+                return;
+            }
             String option = clickedItem.getItemMeta().getDisplayName();
-            player.sendMessage("Your '" + (isGg ? "gg" : "bg") + "' message is now " + option);
-            ggReplaceManager.setReplace(playerId, option, isGg);
+            player.sendMessage("Your '" + (mode.isGG ? "gg" : "bg") + "' message is now " + option);
+            ggReplaceManager.setReplace(playerId, option, mode.isGG);
             player.closeInventory();
         }
     }

@@ -1,6 +1,6 @@
-package com.wolfdrache.customggbg.ui;
+package com.wolfdrache.customggbg.model;
 
-public enum GuiMode {
+public enum OwnMsgGuiMode {
     GG(true, false, false),
     BG(false, false, false),
     AddGG(true, false, true),
@@ -8,13 +8,13 @@ public enum GuiMode {
     AddSpecialGG(true, true, true),
     AddSpecialBG(false, true, true);
 
-    GuiMode(boolean isGG, boolean isSpecial, boolean isAdd) {
+    OwnMsgGuiMode(boolean isGG, boolean isSpecial, boolean isAdd) {
         this.isGG = isGG;
         this.isSpecial = isSpecial;
         this.isAdd = isAdd;
     }
 
-    final boolean isGG;
-    final boolean isSpecial;
-    final boolean isAdd;
+    public final boolean isGG;
+    public final boolean isSpecial;
+    public final boolean isAdd;
 }
