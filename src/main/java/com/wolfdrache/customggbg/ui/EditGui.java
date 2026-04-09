@@ -208,7 +208,8 @@ public class EditGui implements Listener {
     private void toggleIsSpecial(Player player) {
         ReplaceTextModel editingModel;
         if (!playerEditingModel.containsKey(player.getUniqueId())){
-            editingModel = playerOriginalModel.get(player.getUniqueId());
+            //editingModel = playerOriginalModel.get(player.getUniqueId());
+            editingModel = new ReplaceTextModel(playerOriginalModel.get(player.getUniqueId()).getText(), playerOriginalModel.get(player.getUniqueId()).getIsGg(), !playerOriginalModel.get(player.getUniqueId()).getIsSpecial());
         } else {
             editingModel = playerEditingModel.get(player.getUniqueId());
         }
