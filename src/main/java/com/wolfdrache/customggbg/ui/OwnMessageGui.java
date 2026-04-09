@@ -61,7 +61,7 @@ public class OwnMessageGui implements Listener {
                     String colored = ChatColor.translateAlternateColorCodes('&', text);
 
                     if (mode.isAdd) {
-                        fileManager.addOption(new ReplaceTextModel(colored, mode.isGG, mode.isSpecial));
+                        fileManager.addOption(new ReplaceTextModel(text, mode.isGG, mode.isSpecial));
                         player.sendMessage("Added new option: " + colored + " to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
                     } else if (mode.isEdit){
                         editGui.reopen(player, new ReplaceTextModel(text, mode.isGG, mode.isSpecial));

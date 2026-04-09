@@ -8,6 +8,7 @@ import com.wolfdrache.customggbg.model.ReplaceTextModel;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -18,6 +19,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.List;
 import java.util.UUID;
@@ -65,10 +67,13 @@ public class OptionsGui implements Listener {
 
     private final EditGui editGui;
 
+    private final NamespacedKey rawOptionKey;
+
     public OptionsGui(GgReplaceManager ggReplaceManager, FileManager fileManager, EditGui editGui) {
         this.ggReplaceManager = ggReplaceManager;
         this.fileManager = fileManager;
         this.editGui = editGui;
+        this.rawOptionKey = new NamespacedKey("customggbg", "raw_option");
     }
 
     private void loadOptionsFromFile() {
@@ -179,7 +184,9 @@ public class OptionsGui implements Listener {
                 return;
             }
             if (mode.isEdit){
-                String option = clickedItem.getItemMeta().getDisplayName();
+                ItemMeta meta = clickedItem.getItemMeta();
+                String option = meta.getPersistentDataContainer().get(rawOptionKey, PersistentDataType.STRING);
+                if (option == null) return;
                 editGui.firstOpen(player, new ReplaceTextModel(option, mode.isGG, clickedItem.getType() == Material.NAME_TAG));
                 return;
             }
@@ -210,6 +217,7 @@ public class OptionsGui implements Listener {
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
             meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', name));
+            meta.getPersistentDataContainer().set(rawOptionKey, PersistentDataType.STRING, name);
             item.setItemMeta(meta);
         }
         return item;

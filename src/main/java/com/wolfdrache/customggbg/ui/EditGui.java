@@ -38,13 +38,11 @@ public class EditGui implements Listener {
     }
 
     public void reopen(Player player, ReplaceTextModel newModel) {
-        newModel.setText(ChatColor.stripColor(newModel.getText()));
         playerEditingModel.put(player.getUniqueId(), newModel);
         open(player, newModel);
     }
 
     public void firstOpen(Player player, ReplaceTextModel model) {
-        model.setText(ChatColor.stripColor(model.getText()));
         playerOriginalModel.put(player.getUniqueId(), model);
         open(player, model);
     }
