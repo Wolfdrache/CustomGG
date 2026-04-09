@@ -8,12 +8,14 @@ import com.wolfdrache.customggbg.model.ReplaceTextModel;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -113,7 +115,7 @@ public class OptionsGui implements Listener {
                         material = Material.NAME_TAG;
                     }
                 }
-                gui.setItem(i, createOptionItem(options.get(i), material));
+                gui.setItem(i, createOptionItem(options.get(i), material, player));
             }
             player.openInventory(gui);
             return;
@@ -133,13 +135,13 @@ public class OptionsGui implements Listener {
                     material = Material.NAME_TAG;
                 }
             }
-            gui.setItem(i, createOptionItem(options.get(i), material));
+            gui.setItem(i, createOptionItem(options.get(i), material, player));
         }
         if (page > 1) {
-            gui.setItem(size - 9, createOptionItem("&a&lPrevious Page", Material.ARROW));
+            gui.setItem(size - 9, createOptionItem("&a&lPrevious Page", Material.ARROW, player));
         }
         if (page <= maxPages) {
-            gui.setItem(size - 1, createOptionItem("&a&lNext Page", Material.ARROW));
+            gui.setItem(size - 1, createOptionItem("&a&lNext Page", Material.ARROW, player));
         }
         player.openInventory(gui);
     }
@@ -194,10 +196,19 @@ public class OptionsGui implements Listener {
         playerOptions.remove(player.getUniqueId());
     }
 
-    private ItemStack createOptionItem(String name, Material material) {
+    private ItemStack createOptionItem(String name, Material material, Player player) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
+        OptionGuiMode mode = playerOptions.get(player.getUniqueId());
         if (meta != null) {
+            String selectedOption = ggReplaceManager.getReplace(player.getUniqueId(), mode.isGG);
+            String strippedSelectedOption = selectedOption == null ? null : ChatColor.stripColor(selectedOption);
+
+            if (name != null && name.equals(strippedSelectedOption)) {
+                meta.setLore(List.of(ChatColor.translateAlternateColorCodes('&', "&a&lCurrently Selected")));
+                meta.addEnchant(Enchantment.DURABILITY, 1, true);
+                meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            }
             meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', name));
             item.setItemMeta(meta);
         }
