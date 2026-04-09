@@ -39,11 +39,13 @@ public class EditGui implements Listener {
     }
 
     public void reopen(Player player, ReplaceTextModel newModel) {
+        newModel.setText(ChatColor.stripColor(newModel.getText()));
         playerEditingModel.put(player.getUniqueId(), newModel);
         open(player, newModel);
     }
 
     public void firstOpen(Player player, ReplaceTextModel model) {
+        model.setText(ChatColor.stripColor(model.getText()));
         playerOriginalModel.put(player.getUniqueId(), model);
         open(player, model);
     }
@@ -52,7 +54,7 @@ public class EditGui implements Listener {
 
         ReplaceTextModel originalModel = playerOriginalModel.get(player.getUniqueId());
 
-        Inventory editInventory = Bukkit.createInventory(null, 27, ChatColor.translateAlternateColorCodes('&', "&6&lEdit Option"));
+        Inventory editInventory = Bukkit.createInventory(null, 36, ChatColor.translateAlternateColorCodes('&', "&6&lEdit Option"));
 
         ItemStack originalTextItem = getModelItem(originalModel);
 
@@ -87,16 +89,22 @@ public class EditGui implements Listener {
         cancleItemMeta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&c&lCancel"));
         cancleItem.setItemMeta(cancleItemMeta);
 
+        ItemStack deleteItem = new ItemStack(Material.BARRIER);
+        ItemMeta deleteItemMeta = deleteItem.getItemMeta();
+        deleteItemMeta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&c&lDelete Option"));
+        deleteItem.setItemMeta(deleteItemMeta);
+
         /*
             * Inventory Layout:
             * [00] [01] [02] [03] [04] [05] [06] [07] [08]
             * [09] [10] [11] [12] [13] [14] [15] [16] [17]
             * [18] [19] [20] [21] [22] [23] [24] [25] [26]
-            
+            * [27] [28] [29] [30] [31] [32] [33] [34] [35]
             
             * [00] [01] [02] [XX] [04] [XX] [06] [07] [08]
             * [09] [10] [XX] [12] [13] [14] [XX] [XX] [17]
-            * [18] [19] [20] [XX] [22] [XX] [24] [25] [26]
+            * [18] [19] [20] [21] [XX] [23] [24] [25] [26]
+            * [27] [28] [XX] [30] [31] [32] [XX] [34] [35]
         */
 
         editInventory.setItem(3, originalTextItem);
@@ -104,9 +112,9 @@ public class EditGui implements Listener {
         editInventory.setItem(15, nameTagIsSpecial);
         editInventory.setItem(16, toggleIsSpecial);
         editInventory.setItem(11, renameItem);
-        editInventory.setItem(21, cancleItem);
-        editInventory.setItem(23, saveItem);
-
+        editInventory.setItem(29, cancleItem);
+        editInventory.setItem(33, saveItem);
+        editInventory.setItem(22, deleteItem);
         player.openInventory(editInventory);
     }
 
@@ -129,12 +137,16 @@ public class EditGui implements Listener {
                 editingModel = playerEditingModel.get(player.getUniqueId());
             }
             openRenameGui(player, editingModel);
-        } else if (displayName.equals(ChatColor.translateAlternateColorCodes('&', "&e&lToggle Special"))) {
+        } else if (displayName.equals(ChatColor.translateAlternateColorCodes('&', "&e&lToggle Special")) ||
+                   displayName.equals(ChatColor.translateAlternateColorCodes('&', "&e&lIs Special: Yes")) ||
+                   displayName.equals(ChatColor.translateAlternateColorCodes('&', "&e&lIs Special: No"))) {
             toggleIsSpecial(player);
         } else if (displayName.equals(ChatColor.translateAlternateColorCodes('&', "&a&lSave Changes"))) {
             saveChanges(player);
         } else if (displayName.equals(ChatColor.translateAlternateColorCodes('&', "&c&lCancel"))) {
             player.closeInventory();
+        } else if (displayName.equals(ChatColor.translateAlternateColorCodes('&', "&c&lDelete Option"))) {
+            deleteOption(player);
         }
     }
 
@@ -146,6 +158,17 @@ public class EditGui implements Listener {
         playerEditingModel.remove(player.getUniqueId());
     }
 
+
+    private void deleteOption(Player player) {
+        if (!player.hasPermission("customggbg.deleteoption")) {
+            player.sendMessage(ChatColor.RED + "You don't have permission to delete options!");
+            return;
+        }
+        ReplaceTextModel originalModel = playerOriginalModel.get(player.getUniqueId());
+        fileManager.removeOption(originalModel);
+        player.sendMessage(ChatColor.GREEN + "Option deleted successfully!");
+        player.closeInventory();
+    }
 
     private void openRenameGui(Player player, ReplaceTextModel model) {
         player.closeInventory();

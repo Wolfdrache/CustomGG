@@ -44,5 +44,9 @@ permissions:
     default: op
 
   customggbg.editoption:
-    description: Allows players to edit existing gg/bg/specialGg/specialBg options in the config
+    description: Allows players to edit existing gg/bg options in the config (or specialGg/specialBg options if the player has permission)
+    default: op
+  
+  customggbg.deleteoption:
+    description: Allows players to delete existing gg/bg options in the edit GUI (or specialGg/specialBg options if the player has permission)
     default: op

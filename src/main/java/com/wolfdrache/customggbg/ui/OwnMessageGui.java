@@ -64,7 +64,7 @@ public class OwnMessageGui implements Listener {
                         fileManager.addOption(new ReplaceTextModel(colored, mode.isGG, mode.isSpecial));
                         player.sendMessage("Added new option: " + colored + " to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
                     } else if (mode.isEdit){
-                        editGui.reopen(player, new ReplaceTextModel(colored, mode.isGG, mode.isSpecial));
+                        editGui.reopen(player, new ReplaceTextModel(text, mode.isGG, mode.isSpecial));
                     } else {
                         ggReplaceManager.setReplace(player.getUniqueId(), colored, mode.isGG);
                         player.sendMessage("Set " + (mode.isGG ? "GG" : "BG") + " to: " + colored);
