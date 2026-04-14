@@ -1,6 +1,7 @@
 package com.wolfdrache.customggbg;
 
 import com.wolfdrache.customggbg.commands.BgCommand;
+import com.wolfdrache.customggbg.commands.EditCommand;
 import com.wolfdrache.customggbg.commands.GgCommand;
 import com.wolfdrache.customggbg.commands.OwnBgCommand;
 import com.wolfdrache.customggbg.commands.OwnGgCommand;
@@ -33,9 +34,10 @@ public final class CustomGgBg extends JavaPlugin {
 
         this.fileManager = new FileManager(this);
         this.ggReplaceManager = new GgReplaceManager();
-        this.editGui = new EditGui(fileManager);
-        this.optionsGui = new OptionsGui(ggReplaceManager, fileManager, editGui);
         this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this, fileManager);
+        this.editGui = new EditGui(fileManager, ownMessageGui);
+        this.optionsGui = new OptionsGui(ggReplaceManager, fileManager, editGui);
+        ownMessageGui.setEditGui(editGui);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
         getServer().getPluginManager().registerEvents(optionsGui, this);
@@ -47,6 +49,7 @@ public final class CustomGgBg extends JavaPlugin {
         registerCommandSafely("owngg", new OwnGgCommand(ggReplaceManager, ownMessageGui));
         registerCommandSafely("ownbg", new OwnBgCommand(ggReplaceManager, ownMessageGui));
         registerCommandSafely("addoption", new AddOptionCommand(ownMessageGui, fileManager));
+        registerCommandSafely("editoption", new EditCommand(optionsGui));
         getLogger().info("CustomGgBg has been enabled!");
     }
 

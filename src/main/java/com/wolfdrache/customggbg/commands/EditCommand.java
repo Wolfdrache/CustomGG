@@ -35,7 +35,7 @@ public class EditCommand implements TabExecutor {
         }
         if (args.length == 0 || args.length > 1) {
             sender.sendMessage("Usage: /editoption [option]");
-            sender.sendMessage("Options: gg, bg, specialgg, specialbg");
+            sender.sendMessage("Options: gg, bg");
             return true;
         }
         String option = args[0].toLowerCase();

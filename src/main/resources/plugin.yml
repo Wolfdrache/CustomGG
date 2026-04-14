@@ -4,8 +4,7 @@ main: com.wolfdrache.customggbg.CustomGgBg
 api-version: 1.19
 description: A Minecraft 1.19.3 Paper plugin
 author: Wolfdrache
-softdepend:
-  - ProtocolLib
+depend: [ProtocolLib]
 commands:
   gg:
     description: opens a GUI to set a text to replace the default "gg" message
@@ -26,8 +25,8 @@ commands:
     usage: /addoption [option] [message]
     permission: customggbg.addoption
   editoption:
-    description: Edits an existing gg/bg/specialGg/specialBg Option in config
-    usage: /editoption [option] [new message]
+    description: Edits an existing gg/bg Option in config (or a specialGg/specialBg option if the player has permission)
+    usage: /editoption [option]
     permission: customggbg.editoption
 
 permissions:
@@ -44,5 +43,9 @@ permissions:
     default: op
 
   customggbg.editoption:
-    description: Allows players to edit existing gg/bg/specialGg/specialBg options in the config
+    description: Allows players to edit existing gg/bg options in the config (or specialGg/specialBg options if the player has permission)
+    default: op
+  
+  customggbg.deleteoption:
+    description: Allows players to delete existing gg/bg options in the edit GUI (or specialGg/specialBg options if the player has permission)
     default: op
