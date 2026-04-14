@@ -44,6 +44,8 @@ public class EditGui implements Listener {
 
     public void firstOpen(Player player, ReplaceTextModel model) {
         playerOriginalModel.put(player.getUniqueId(), model);
+        ReplaceTextModel editingModel = new ReplaceTextModel(model.getText(), model.getIsGg(), model.getIsSpecial());
+        playerEditingModel.put(player.getUniqueId(), editingModel);
         open(player, model);
     }
     
@@ -57,10 +59,22 @@ public class EditGui implements Listener {
 
         ItemStack editedTextItem = getModelItem(editedTextModel);
 
-        ItemStack renameItem = new ItemStack(Material.ANVIL);
-        ItemMeta renameMeta = renameItem.getItemMeta();
-        renameMeta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&e&lRename Option"));
-        renameItem.setItemMeta(renameMeta);
+        ItemStack renameItem;
+        if (editedTextModel.getText().length() > 50){
+            renameItem = new ItemStack(Material.REDSTONE_BLOCK);
+            ItemMeta renameMeta = renameItem.getItemMeta();
+            renameMeta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&c&lText Too Long"));
+            List<String> lore = new ArrayList<>();
+            lore.add(ChatColor.GRAY + "The text exceeds the 50 character limit.");
+            lore.add(ChatColor.GRAY + "Delete and create new per command.");
+            renameMeta.setLore(lore);
+            renameItem.setItemMeta(renameMeta);
+        } else {
+            renameItem = new ItemStack(Material.ANVIL);
+            ItemMeta renameMeta = renameItem.getItemMeta();
+            renameMeta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&e&lRename Option"));
+            renameItem.setItemMeta(renameMeta);
+        }
 
         ItemStack nameTagIsSpecial = new ItemStack(Material.NAME_TAG);
         ItemMeta nameTagIsSpecialMeta = nameTagIsSpecial.getItemMeta();
