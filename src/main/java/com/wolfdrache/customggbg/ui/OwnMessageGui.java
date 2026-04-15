@@ -2,6 +2,8 @@ package com.wolfdrache.customggbg.ui;
 
 import com.comphenix.protocol.*;
 import com.comphenix.protocol.events.*;
+import com.wolfdrache.customggbg.model.OwnMsgGuiData;
+import net.kyori.adventure.text.Component;
 import net.wesjd.anvilgui.AnvilGUI;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.managers.ColorButtonManager;
@@ -26,7 +28,7 @@ public class OwnMessageGui implements Listener {
     private final FileManager fileManager;
     private EditGui editGui;
 
-    private final Map<UUID, GuiData> pendingGuiData = new HashMap<>();
+    private final Map<UUID, OwnMsgGuiData> pendingGuiData = new HashMap<>();
 
     public OwnMessageGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin, FileManager fileManager) {
         this.ggReplaceManager = ggReplaceManager;
@@ -42,7 +44,7 @@ public class OwnMessageGui implements Listener {
     }
 
     public void open(Player player, String initialText, OwnMsgGuiMode mode) {
-        pendingGuiData.put(player.getUniqueId(), new GuiData(initialText, mode, player.getInventory().getContents().clone()));
+        pendingGuiData.put(player.getUniqueId(), new OwnMsgGuiData(initialText, mode, player.getInventory().getContents().clone()));
         player.getInventory().clear();
 
         ColorButtonManager.giveColorBlocks(player);
@@ -56,7 +58,7 @@ public class OwnMessageGui implements Listener {
 
                     if (slot != AnvilGUI.Slot.OUTPUT) return List.of();
 
-                    String text = pendingGuiData.getOrDefault(player.getUniqueId(), new GuiData("", mode, new ItemStack[0])).getText();
+                    String text = pendingGuiData.getOrDefault(player.getUniqueId(), new OwnMsgGuiData("", mode, new ItemStack[0])).getText();
 
                     String colored = ChatColor.translateAlternateColorCodes('&', text);
 
@@ -64,7 +66,7 @@ public class OwnMessageGui implements Listener {
                         fileManager.addOption(new ReplaceTextModel(text, mode.isGG, mode.isSpecial));
                         player.sendMessage("Added new option: " + colored + " to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
                     } else if (mode.isEdit){
-                        editGui.reopen(player, new ReplaceTextModel(text, mode.isGG, mode.isSpecial));
+                        editGui.open(player, new ReplaceTextModel(text, mode.isGG, mode.isSpecial));
                     } else {
                         ggReplaceManager.setReplace(player.getUniqueId(), colored, mode.isGG);
                         player.sendMessage("Set " + (mode.isGG ? "GG" : "BG") + " to: " + colored);
@@ -99,7 +101,7 @@ public class OwnMessageGui implements Listener {
                 if (!pendingGuiData.containsKey(id)) return;
 
                 String text = event.getPacket().getStrings().read(0);
-                GuiData data = pendingGuiData.get(id);
+                OwnMsgGuiData data = pendingGuiData.get(id);
                 if (data != null) {
                     data.setText(text);
                 }
@@ -111,7 +113,6 @@ public class OwnMessageGui implements Listener {
 
     private void updateOutput(Player player, String text) {
         Inventory inv = player.getOpenInventory().getTopInventory();
-        if (inv == null) return;
 
         ItemStack item = createOutputItem(text);
         inv.setItem(2, item);
@@ -121,7 +122,7 @@ public class OwnMessageGui implements Listener {
         ItemStack item = new ItemStack(Material.NAME_TAG);
         ItemMeta meta = item.getItemMeta();
 
-        meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', text));
+        meta.displayName(Component.text(ChatColor.translateAlternateColorCodes('&', text)));
         item.setItemMeta(meta);
 
         return item;
@@ -151,19 +152,16 @@ public class OwnMessageGui implements Listener {
         ItemStack item = event.getCurrentItem();
         if (item == null || !item.hasItemMeta()) return;
 
-        if (!(item.getType().name().endsWith("_WOOL")
-                || item.getType().name().endsWith("_CONCRETE")
-                || item.getType().name().endsWith("_TERRACOTTA")))
-            return;
+        if (!ColorButtonManager.colorBlockMaterials.contains(item.getType())) return;
 
-        List<String> lore = item.getItemMeta().getLore();
+        List<Component> lore = item.getItemMeta().lore();
         if (lore == null || lore.size() < 2) return;
 
         event.setCancelled(true);
 
-        String code = ChatColor.stripColor(lore.get(1));
+        String code = ChatColor.stripColor(lore.get(1).toString());
 
-        String current = pendingGuiData.getOrDefault(id, new GuiData("&a&lGG", OwnMsgGuiMode.GG, new ItemStack[0])).getText();
+        String current = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("&a&lGG", OwnMsgGuiMode.GG, new ItemStack[0])).getText();
         if (current.length() == 1)
             current = code;
         else if (!current.contains("&")){
@@ -174,42 +172,17 @@ public class OwnMessageGui implements Listener {
         }
         String newText = current;
 
-        GuiData data = pendingGuiData.get(id);
+        OwnMsgGuiData data = pendingGuiData.get(id);
         if (data != null) {
             data.setText(newText);
         }
 
         Bukkit.getScheduler().runTask(plugin, () -> {
-            OwnMsgGuiMode mode = pendingGuiData.getOrDefault(id, new GuiData("", OwnMsgGuiMode.GG, new ItemStack[0])).getMode();
+            OwnMsgGuiMode mode = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("", OwnMsgGuiMode.GG, new ItemStack[0])).getMode();
             player.closeInventory();
             open(player, newText, mode);
         });
 
         updateOutput(player, newText);
-    }
-}
-
-final class GuiData {
-    private String text;
-    private OwnMsgGuiMode mode;
-    private ItemStack[] inventoryItems;
-
-    public GuiData(String text, OwnMsgGuiMode mode, ItemStack[] inventoryItems) {
-        this.text = text;
-        this.mode = mode;
-        this.inventoryItems = inventoryItems;
-    }
-
-    public String getText() {
-        return text;
-    }
-    public OwnMsgGuiMode getMode() {
-        return mode;
-    }
-    public ItemStack[] getInventoryItems() {
-        return inventoryItems;
-    }
-    public void setText(String text) {
-        this.text = text;
     }
 }

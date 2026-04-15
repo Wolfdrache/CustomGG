@@ -2,9 +2,13 @@ package com.wolfdrache.customggbg.ui;
 
 import com.wolfdrache.customggbg.managers.FileManager;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
+import com.wolfdrache.customggbg.model.OptionGuiData;
 import com.wolfdrache.customggbg.model.OptionGuiMode;
 import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -29,11 +33,10 @@ import java.util.HashMap;
 
 public class OptionsGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
-    private final Map<UUID, OptionGuiMode> playerOptions = new HashMap<>();
-    private final Map<UUID, Integer> playerPages = new HashMap<>();
+    private final Map<UUID, OptionGuiData> playerOptions = new HashMap<>();
     private final int maxSize = 54;
-    private final String ggOptionsTitle = ChatColor.translateAlternateColorCodes('&', "&2&lGG Options");
-    private final String bgOptionsTitle = ChatColor.translateAlternateColorCodes('&', "&4&lBG Options");
+    private final TextComponent ggOptionsTitle = Component.text(ChatColor.translateAlternateColorCodes('&', "&2&lGG Options"));
+    private final TextComponent bgOptionsTitle = Component.text(ChatColor.translateAlternateColorCodes('&', "&4&lBG Options"));
 
     private final List<String> defaultGgOptions = List.of(
             "&2&lGGs",
@@ -99,75 +102,85 @@ public class OptionsGui implements Listener {
 
     public void open(Player player, OptionGuiMode mode, int page) {
         loadOptionsFromFile();
-        playerPages.put(player.getUniqueId(), page);
-        playerOptions.put(player.getUniqueId(), mode);
         boolean specialPermission = player.hasPermission("customggbg.specialoptions");
         List<String> options = new ArrayList<>(mode.isGG ? ggOptions : bgOptions);
-        if (specialPermission) {
-            List<String> specialOptions = mode.isGG ? specialGgOptions : specialBgOptions;
-            if (!specialOptions.isEmpty()) {
-                options.addAll(specialOptions);
-            }
-        }
-        if(options.size() <= maxSize){
-            int size = ((options.size() - 1) / 9 + 1) * 9;
-            Inventory gui = Bukkit.createInventory(null, size, mode.isGG ? ggOptionsTitle : bgOptionsTitle);
-            for (int i = 0; i < options.size(); i++) {
-                Material material = Material.PAPER;
-                if (specialPermission) {
-                    List<String> specialOptions = mode.isGG ? specialGgOptions : specialBgOptions;
-                    if (specialOptions.contains(options.get(i))) {
-                        material = Material.NAME_TAG;
-                    }
-                }
-                gui.setItem(i, createOptionItem(options.get(i), material, player));
-            }
-            player.openInventory(gui);
-            return;
-        }
-        int maxPages = (options.size() - 1) / (maxSize - 9);
-        int maxOptionsPerPage = maxSize - 9;
-        options = options.subList((page - 1) * maxOptionsPerPage, Math.min(page * maxOptionsPerPage, options.size()));
-        int size = ((options.size() - 1) / 9 + 1) * 9 + 9;
+        if (specialPermission) options.addAll(getCurrentSpecialOptions(mode));
 
-        Inventory gui = Bukkit.createInventory(null, size, mode.isGG ? ggOptionsTitle+ ": " + page : bgOptionsTitle + ": " + page);
-        playerOptions.put(player.getUniqueId(), mode);
+        Inventory gui;
+        if(options.size() <= maxSize) {
+            int size = calculateNeededUiSize(options.size());
+            gui = createAndFillInventory(mode, size, options, player, buildInventoryTitle(mode));
+        } else {
+            int maxOptionsPerPage = maxSize - 9;
+            int maxPages = ((options.size()) / (maxOptionsPerPage)) + 1;
+            options = options.subList((page - 1) * maxOptionsPerPage, Math.min(page * maxOptionsPerPage, options.size()));
+            int size = calculateNeededUiSize(options.size()) + 9;
+
+            gui = createAndFillInventory(mode, size, options, player, buildInventoryTitle(mode, page));
+            if (page > 1) {
+                gui.setItem(size - 9, createOptionItem("&a&lPrevious Page", Material.ARROW, player, mode));
+            }
+            if (page < maxPages) {
+                gui.setItem(size - 1, createOptionItem("&a&lNext Page", Material.ARROW, player, mode));
+            }
+        }
+        playerOptions.put(player.getUniqueId(), new OptionGuiData(mode, page, gui));
+        player.openInventory(gui);
+    }
+
+    private Inventory createAndFillInventory(OptionGuiMode mode, int size, List<String> options, Player player, TextComponent title) {
+        Inventory gui = Bukkit.createInventory(null, size, title);
+        boolean hasSpecialPermission = player.hasPermission("customggbg.specialoptions");
         for (int i = 0; i < options.size(); i++) {
             Material material = Material.PAPER;
-            if (specialPermission) {
-                List<String> specialOptions = mode.isGG ? specialGgOptions : specialBgOptions;
-                if (specialOptions.contains(options.get(i))) {
-                    material = Material.NAME_TAG;
-                }
-            }
-            gui.setItem(i, createOptionItem(options.get(i), material, player));
+            if (hasSpecialPermission && isOptionSpecial(mode, options.get(i))) material = Material.NAME_TAG;
+
+            gui.setItem(i, createOptionItem(options.get(i), material, player, mode));
         }
-        if (page > 1) {
-            gui.setItem(size - 9, createOptionItem("&a&lPrevious Page", Material.ARROW, player));
-        }
-        if (page <= maxPages) {
-            gui.setItem(size - 1, createOptionItem("&a&lNext Page", Material.ARROW, player));
-        }
-        player.openInventory(gui);
+
+        return gui;
+    }
+
+    private TextComponent buildInventoryTitle(OptionGuiMode mode) {
+        if (mode.isGG) return ggOptionsTitle;
+        else return bgOptionsTitle;
+    }
+
+    private TextComponent buildInventoryTitle(OptionGuiMode mode, int page) {
+        TextComponent pageSuffix = Component.text(": " + page);
+        if (mode.isGG) return Component.textOfChildren(ggOptionsTitle, pageSuffix);
+        else return Component.textOfChildren(bgOptionsTitle, pageSuffix);
+    }
+
+    private List<String> getCurrentSpecialOptions(OptionGuiMode mode) {
+        if (mode.isGG) return specialGgOptions;
+        else return specialBgOptions;
+    }
+
+    private boolean isOptionSpecial(OptionGuiMode mode, String option) {
+        return getCurrentSpecialOptions(mode).contains(option);
+    }
+
+    private int calculateNeededUiSize(int num) {
+        int mod = num % 9;
+        if (mod == 0) return num;
+        return num - mod + 9;
     }
 
     @EventHandler
     public void OnInventoryClick(InventoryClickEvent event){
         Player player = (Player) event.getWhoClicked();
         UUID playerId = player.getUniqueId();
-        OptionGuiMode mode = playerOptions.get(playerId);
-        if (mode == null) {
+        OptionGuiData data = playerOptions.get(playerId);
+        if (data == null) {
             return;
         }
-        if ((mode.isGG && event.getView().getTitle().equals(ggOptionsTitle + ": " + playerPages.get(playerId)))
-                || (!mode.isGG && event.getView().getTitle().equals(bgOptionsTitle + ": " + playerPages.get(playerId)))
-                || (mode.isGG && event.getView().getTitle().equals(ggOptionsTitle))
-                || (!mode.isGG && event.getView().getTitle().equals(bgOptionsTitle))) {
-
+        if (event.getInventory().equals(data.gui())) {
             if (event.getClickedInventory() == player.getInventory()) {
                 event.setCancelled(true);
                 return;
             }
+
             event.setCancelled(true);
             ItemStack clickedItem = event.getCurrentItem();
             if (clickedItem == null || clickedItem.getType() == Material.AIR) {
@@ -175,24 +188,28 @@ public class OptionsGui implements Listener {
             }
             if (clickedItem.getType() == Material.ARROW) {
                 player.closeInventory();
-                int page = playerPages.get(playerId);
                 if (event.getSlot() == event.getView().getTopInventory().getSize() - 9) {
-                    open(player, mode, page - 1);
+                    open(player, data.mode(), data.page() - 1);
                 } else if (event.getSlot() == event.getView().getTopInventory().getSize() - 1) {
-                    open(player, mode, page + 1);
+                    open(player, data.mode(), data.page() + 1);
                 }
                 return;
             }
-            if (mode.isEdit){
+            if (data.mode().isEdit){
                 ItemMeta meta = clickedItem.getItemMeta();
                 String option = meta.getPersistentDataContainer().get(rawOptionKey, PersistentDataType.STRING);
                 if (option == null) return;
-                editGui.firstOpen(player, new ReplaceTextModel(option, mode.isGG, clickedItem.getType() == Material.NAME_TAG));
+                editGui.open(player, new ReplaceTextModel(option, data.mode().isGG, clickedItem.getType() == Material.NAME_TAG));
                 return;
             }
-            String option = clickedItem.getItemMeta().getDisplayName();
-            player.sendMessage("Your '" + (mode.isGG ? "gg" : "bg") + "' message is now " + option);
-            ggReplaceManager.setReplace(playerId, option, mode.isGG);
+            Component option = clickedItem.getItemMeta().displayName();
+            player.sendMessage(
+                Component.text("Your '")
+                    .append(Component.text((data.mode().isGG ? "gg" : "bg")))
+                    .append(Component.text("' message is now "))
+                    .append(option)
+            );
+            ggReplaceManager.setReplace(playerId, LegacyComponentSerializer.legacyAmpersand().serialize(option), data.mode().isGG);
             player.closeInventory();
         }
     }
@@ -203,10 +220,9 @@ public class OptionsGui implements Listener {
         playerOptions.remove(player.getUniqueId());
     }
 
-    private ItemStack createOptionItem(String name, Material material, Player player) {
+    private ItemStack createOptionItem(String name, Material material, Player player, OptionGuiMode mode) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
-        OptionGuiMode mode = playerOptions.get(player.getUniqueId());
         if (meta != null) {
             String selectedOption = ggReplaceManager.getReplace(player.getUniqueId(), mode.isGG);
             String strippedSelectedOption = selectedOption == null ? null : ChatColor.stripColor(selectedOption);
