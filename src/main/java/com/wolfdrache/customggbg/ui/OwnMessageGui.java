@@ -4,6 +4,8 @@ import com.comphenix.protocol.*;
 import com.comphenix.protocol.events.*;
 import com.wolfdrache.customggbg.model.OwnMsgGuiData;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.wesjd.anvilgui.AnvilGUI;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.managers.ColorButtonManager;
@@ -159,7 +161,7 @@ public class OwnMessageGui implements Listener {
 
         event.setCancelled(true);
 
-        String code = ChatColor.stripColor(lore.get(1).toString());
+        String code = PlainTextComponentSerializer.plainText().serialize(lore.get(1));
 
         String current = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("&a&lGG", OwnMsgGuiMode.GG, new ItemStack[0])).getText();
         if (current.length() == 1)
