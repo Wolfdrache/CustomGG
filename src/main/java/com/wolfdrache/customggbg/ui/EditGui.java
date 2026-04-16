@@ -36,6 +36,11 @@ public class EditGui implements Listener {
         this.ownMessageGui = ownMessageGui;
     }
 
+    public void removeSession(UUID playerId) {
+        if(activeSessions.containsKey(playerId))
+            activeSessions.remove(playerId);
+    }
+
     public void open(Player player, ReplaceTextModel model) {
         EditGuiData data;
         if (activeSessions.containsKey(player.getUniqueId())) {

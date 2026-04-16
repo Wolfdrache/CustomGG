@@ -4,7 +4,6 @@ import com.comphenix.protocol.*;
 import com.comphenix.protocol.events.*;
 import com.wolfdrache.customggbg.model.OwnMsgGuiData;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.wesjd.anvilgui.AnvilGUI;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
@@ -60,7 +59,8 @@ public class OwnMessageGui implements Listener {
 
                     if (slot != AnvilGUI.Slot.OUTPUT) return List.of();
 
-                    String text = pendingGuiData.getOrDefault(player.getUniqueId(), new OwnMsgGuiData("", mode, new ItemStack[0])).getText();
+                    OwnMsgGuiData data = pendingGuiData.getOrDefault(player.getUniqueId(), new OwnMsgGuiData("", mode, new ItemStack[0]));
+                    String text = data.text;
 
                     String colored = ChatColor.translateAlternateColorCodes('&', text);
 
@@ -68,6 +68,7 @@ public class OwnMessageGui implements Listener {
                         fileManager.addOption(new ReplaceTextModel(text, mode.isGG, mode.isSpecial));
                         player.sendMessage("Added new option: " + colored + " to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
                     } else if (mode.isEdit){
+                        data.completedEditRename = true;
                         editGui.open(player, new ReplaceTextModel(text, mode.isGG, mode.isSpecial));
                     } else {
                         ggReplaceManager.setReplace(player.getUniqueId(), colored, mode.isGG);
@@ -84,8 +85,13 @@ public class OwnMessageGui implements Listener {
                 .title("Enter your " + (mode.isGG ? "GG" : "BG") + " text")
                 .plugin(plugin)
                 .onClose(state -> {
+                    UUID playerId = state.getPlayer().getUniqueId();
+                    OwnMsgGuiData data = pendingGuiData.get(playerId);
+                    if (mode.isEdit && data != null && !data.completedEditRename && editGui != null) {
+                        editGui.removeSession(playerId);
+                    }
                     restoreInventory(state.getPlayer());
-                    pendingGuiData.remove(state.getPlayer().getUniqueId());
+                    pendingGuiData.remove(playerId);
                 })
                 .open(player);
     }
@@ -105,7 +111,7 @@ public class OwnMessageGui implements Listener {
                 String text = event.getPacket().getStrings().read(0);
                 OwnMsgGuiData data = pendingGuiData.get(id);
                 if (data != null) {
-                    data.setText(text);
+                    data.text = text;
                 }
 
                 Bukkit.getScheduler().runTask(plugin, () -> updateOutput(player, text));
@@ -134,7 +140,7 @@ public class OwnMessageGui implements Listener {
         UUID id = player.getUniqueId();
 
         if(pendingGuiData.containsKey(id)) {
-            player.getInventory().setContents(pendingGuiData.get(id).getInventoryItems());
+            player.getInventory().setContents(pendingGuiData.get(id).inventoryItems);
             pendingGuiData.remove(id);
         }
     }
@@ -163,7 +169,7 @@ public class OwnMessageGui implements Listener {
 
         String code = PlainTextComponentSerializer.plainText().serialize(lore.get(1));
 
-        String current = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("&a&lGG", OwnMsgGuiMode.GG, new ItemStack[0])).getText();
+        String current = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("&a&lGG", OwnMsgGuiMode.GG, new ItemStack[0])).text;
         if (current.length() == 1)
             current = code;
         else if (!current.contains("&")){
@@ -176,11 +182,11 @@ public class OwnMessageGui implements Listener {
 
         OwnMsgGuiData data = pendingGuiData.get(id);
         if (data != null) {
-            data.setText(newText);
+            data.text = newText;
         }
 
         Bukkit.getScheduler().runTask(plugin, () -> {
-            OwnMsgGuiMode mode = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("", OwnMsgGuiMode.GG, new ItemStack[0])).getMode();
+            OwnMsgGuiMode mode = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("", OwnMsgGuiMode.GG, new ItemStack[0])).mode;
             player.closeInventory();
             open(player, newText, mode);
         });
