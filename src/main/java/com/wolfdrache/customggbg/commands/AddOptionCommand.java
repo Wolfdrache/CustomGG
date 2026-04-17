@@ -60,9 +60,11 @@ public class AddOptionCommand implements TabExecutor {
 
         boolean isGg = option.contains("gg");
         boolean isSpecial = option.contains("special");
-        fileManager.addOption(new ReplaceTextModel(message, isGg, isSpecial));
-
-        sender.sendMessage("Option '" + option + "' with message '" + message + "' has been added.");
+        if(fileManager.addOption(new ReplaceTextModel(message, isGg, isSpecial))) {
+            sender.sendMessage("Option '" + option + "' with message '" + message + "' has been added.");
+        } else {
+            sender.sendMessage("Failed to add option '" + option + "' with message '" + message + "'.");
+        }
         return true;
     }
 

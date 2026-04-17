@@ -174,8 +174,11 @@ public class EditGui implements Listener {
             return;
         }
         ReplaceTextModel originalModel = activeSessions.get(player.getUniqueId()).original;
-        fileManager.removeOption(originalModel);
-        player.sendMessage("§aOption deleted successfully!");
+        if(fileManager.removeOption(originalModel)){
+            player.sendMessage("§aOption: " + ChatColor.translateAlternateColorCodes('&', originalModel.text) + "§a deleted successfully!");
+        } else {
+            player.sendMessage("§cFailed to delete option. Please try again.");
+        }
         player.closeInventory();
         activeSessions.remove(player.getUniqueId());
     }
@@ -208,9 +211,12 @@ public class EditGui implements Listener {
     private void saveChanges(Player player) {
         EditGuiData data = activeSessions.get(player.getUniqueId());
 
-        fileManager.replaceTextModel(data.original, data.edited);
+        if(fileManager.replaceTextModel(data.original, data.edited)) {
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', data.original.text) + "§a has been updated to: " + ChatColor.translateAlternateColorCodes('&', data.edited.text));
+        } else {
+            player.sendMessage("§cFailed to save changes. Please try again.");
+        }
         player.closeInventory();
-        player.sendMessage("§aChanges saved successfully!");
         activeSessions.remove(player.getUniqueId());
     }
 

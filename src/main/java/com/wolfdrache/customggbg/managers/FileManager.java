@@ -31,27 +31,26 @@ public class FileManager {
         return isGg ? config.getStringList("specialGgs") : config.getStringList("specialBgs");
     }
 
-    public void addOption(ReplaceTextModel optionModel) {
-        changeOptions(optionModel, (options) -> options.add(optionModel.text));
+    public boolean addOption(ReplaceTextModel optionModel) {
+        return changeOptions(optionModel, (options) -> options.add(optionModel.text));
     }
     
-    public void removeOption(ReplaceTextModel optionModel) {
-        changeOptions(optionModel, (options) -> options.remove(optionModel.text));
+    public boolean removeOption(ReplaceTextModel optionModel) {
+        return changeOptions(optionModel, (options) -> options.remove(optionModel.text));
     }
 
-    public void replaceTextModel(ReplaceTextModel original, ReplaceTextModel edited) {
+    public boolean replaceTextModel(ReplaceTextModel original, ReplaceTextModel edited) {
         if (!original.equals(edited)) {
-            changeOptions(original, (options) -> {
+            return changeOptions(original, (options) -> {
                 int index = options.indexOf(original.text);
                 if (index >= 0) options.set(index, edited.text);
                 else options.add(edited.text);
-                /*options.remove(original.text);
-                options.add(edited.text);*/
             });
         }
+        return false;
     }
 
-    private void changeOptions(ReplaceTextModel model, Consumer<List<String>> optionAction) {
+    private boolean changeOptions(ReplaceTextModel model, Consumer<List<String>> optionAction) {
         File targetFile = model.isSpecial ? specialOptionsFile : optionsFile;
         YamlConfiguration config = YamlConfiguration.loadConfiguration(targetFile);
         String key = model.isGg
@@ -64,8 +63,10 @@ public class FileManager {
         config.set(key, options);
         try {
             config.save(targetFile);
+            return true;
         } catch (Exception e) {
             plugin.getLogger().log(Level.WARNING, "Couldn't save " + (model.isSpecial ? "special" : "") + " GG/BG Options: ", e);
+            return false;
         }
     }
 }
