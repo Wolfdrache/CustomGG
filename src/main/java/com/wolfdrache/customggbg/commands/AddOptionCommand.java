@@ -8,6 +8,7 @@ import com.wolfdrache.customggbg.model.ReplaceTextModel;
 import java.util.List;
 import java.util.Map;
 
+import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -60,10 +61,11 @@ public class AddOptionCommand implements TabExecutor {
 
         boolean isGg = option.contains("gg");
         boolean isSpecial = option.contains("special");
+        String coloredMessage = ChatColor.translateAlternateColorCodes('&', message);
         if(fileManager.addOption(new ReplaceTextModel(message, isGg, isSpecial))) {
-            sender.sendMessage("Option '" + option + "' with message '" + message + "' has been added.");
+            sender.sendMessage("Option '" + option + "' with message '" + coloredMessage + "§f' has been added.");
         } else {
-            sender.sendMessage("Failed to add option '" + option + "' with message '" + message + "'.");
+            sender.sendMessage("Failed to add option '" + option + "' with message '" + coloredMessage + "§f'.");
         }
         return true;
     }

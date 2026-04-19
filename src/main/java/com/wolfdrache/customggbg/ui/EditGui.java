@@ -212,7 +212,7 @@ public class EditGui implements Listener {
         EditGuiData data = activeSessions.get(player.getUniqueId());
 
         if(fileManager.replaceTextModel(data.original, data.edited)) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&', data.original.text) + "§a has been updated to: " + ChatColor.translateAlternateColorCodes('&', data.edited.text));
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', data.original.text) + "§a has been updated to: §f" + ChatColor.translateAlternateColorCodes('&', data.edited.text));
         } else {
             player.sendMessage("§cFailed to save changes. Please try again.");
         }
