@@ -1,12 +1,14 @@
 package com.wolfdrache.customggbg.commands;
 
-import com.wolfdrache.customggbg.ui.GuiMode;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 import com.wolfdrache.customggbg.managers.FileManager;
+import com.wolfdrache.customggbg.model.OwnMsgGuiMode;
+import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
 import java.util.List;
 import java.util.Map;
 
+import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -16,11 +18,11 @@ public class AddOptionCommand implements TabExecutor {
 
     private final OwnMessageGui ownMessageGui;
     private final FileManager fileManager;
-    private static final Map<String, GuiMode> validModes = Map.of(
-        "gg", GuiMode.AddGG,
-        "bg", GuiMode.AddBG,
-        "specialgg", GuiMode.AddSpecialGG,
-        "specialbg", GuiMode.AddSpecialBG
+    private static final Map<String, OwnMsgGuiMode> validModes = Map.of(
+        "gg", OwnMsgGuiMode.AddGG,
+        "bg", OwnMsgGuiMode.AddBG,
+        "specialgg", OwnMsgGuiMode.AddSpecialGG,
+        "specialbg", OwnMsgGuiMode.AddSpecialBG
     );
 
     public AddOptionCommand(OwnMessageGui ownMessageGui, FileManager fileManager) {
@@ -59,9 +61,12 @@ public class AddOptionCommand implements TabExecutor {
 
         boolean isGg = option.contains("gg");
         boolean isSpecial = option.contains("special");
-        fileManager.addOption(message, isGg, isSpecial);
-
-        sender.sendMessage("Option '" + option + "' with message '" + message + "' has been added.");
+        String coloredMessage = ChatColor.translateAlternateColorCodes('&', message);
+        if(fileManager.addOption(new ReplaceTextModel(message, isGg, isSpecial))) {
+            sender.sendMessage("Option '" + option + "' with message '" + coloredMessage + "§f' has been added.");
+        } else {
+            sender.sendMessage("Failed to add option '" + option + "' with message '" + coloredMessage + "§f'.");
+        }
         return true;
     }
 

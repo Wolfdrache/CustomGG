@@ -1,5 +1,6 @@
 package com.wolfdrache.customggbg.commands;
 
+import com.wolfdrache.customggbg.model.OptionGuiMode;
 import com.wolfdrache.customggbg.ui.OptionsGui;
 
 import java.util.List;
@@ -19,15 +20,13 @@ public class GgCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player)) {
+        if (!(sender instanceof Player player)) {
             sender.sendMessage("Only players can use this command.");
             return true;
         }
 
-        Player player = (Player) sender;
-
         if (args.length == 0) {
-            optionsGui.open(player, true, 1);
+            optionsGui.open(player, OptionGuiMode.GG, 1);
             return true;
         }
         return true;

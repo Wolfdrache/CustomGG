@@ -1,7 +1,7 @@
 package com.wolfdrache.customggbg.commands;
 
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
-import com.wolfdrache.customggbg.ui.GuiMode;
+import com.wolfdrache.customggbg.model.OwnMsgGuiMode;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 
 import java.util.List;
@@ -34,7 +34,7 @@ public class OwnBgCommand implements TabExecutor {
     }
 
         if (args.length == 0) {
-            ownMessageGui.open(player, "&c&lBG", GuiMode.BG);
+            ownMessageGui.open(player, "&c&lBG", OwnMsgGuiMode.BG);
             return true;
         }
 

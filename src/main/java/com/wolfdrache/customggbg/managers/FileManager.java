@@ -2,9 +2,12 @@ package com.wolfdrache.customggbg.managers;
 
 import java.io.File;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 
 import com.wolfdrache.customggbg.CustomGgBg;
+import com.wolfdrache.customggbg.model.ReplaceTextModel;
+
 import org.bukkit.configuration.file.YamlConfiguration;
 
 public class FileManager {
@@ -28,17 +31,42 @@ public class FileManager {
         return isGg ? config.getStringList("specialGgs") : config.getStringList("specialBgs");
     }
 
-    public void addOption(String newOption, boolean isGg, boolean isSpecial) {
-        File targetFile = isSpecial ? specialOptionsFile : optionsFile;
+    public boolean addOption(ReplaceTextModel optionModel) {
+        return changeOptions(optionModel, (options) -> options.add(optionModel.text));
+    }
+    
+    public boolean removeOption(ReplaceTextModel optionModel) {
+        return changeOptions(optionModel, (options) -> options.remove(optionModel.text));
+    }
+
+    public boolean replaceTextModel(ReplaceTextModel original, ReplaceTextModel edited) {
+        if (!original.equals(edited)) {
+            return changeOptions(original, (options) -> {
+                int index = options.indexOf(original.text);
+                if (index >= 0) options.set(index, edited.text);
+                else options.add(edited.text);
+            });
+        }
+        return false;
+    }
+
+    private boolean changeOptions(ReplaceTextModel model, Consumer<List<String>> optionAction) {
+        File targetFile = model.isSpecial ? specialOptionsFile : optionsFile;
         YamlConfiguration config = YamlConfiguration.loadConfiguration(targetFile);
-        String key = isGg ? (isSpecial ? "specialGgs" : "ggs") : (isSpecial ? "specialBgs" : "bgs");
+        String key = model.isGg
+                ? (model.isSpecial ? "specialGgs" : "ggs")
+                : (model.isSpecial ? "specialBgs" : "bgs");
         List<String> options = config.getStringList(key);
-        options.add(newOption);
+
+        optionAction.accept(options);
+
         config.set(key, options);
         try {
             config.save(targetFile);
+            return true;
         } catch (Exception e) {
-            plugin.getLogger().log(Level.WARNING, "Couldn't save " + (isSpecial ? "special" : "") + " GG/BG Options: ", e);
+            plugin.getLogger().log(Level.WARNING, "Couldn't save " + (model.isSpecial ? "special" : "") + " GG/BG Options: ", e);
+            return false;
         }
     }
 }
