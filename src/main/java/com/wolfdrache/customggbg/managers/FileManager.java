@@ -41,11 +41,19 @@ public class FileManager {
 
     public boolean replaceTextModel(ReplaceTextModel original, ReplaceTextModel edited) {
         if (!original.equals(edited)) {
-            return changeOptions(original, (options) -> {
-                int index = options.indexOf(original.text);
-                if (index >= 0) options.set(index, edited.text);
-                else options.add(edited.text);
-            });
+            if(original.isSpecial == edited.isSpecial){
+                return changeOptions(original, (options) -> {
+                    int index = options.indexOf(original.text);
+                    if (index >= 0) options.set(index, edited.text);
+                    else options.add(edited.text);
+                });
+            } else{
+                boolean addedNew = addOption(edited);
+                boolean removedOld;
+                if(addedNew) removedOld = removeOption(original);
+                else removedOld = false;
+                return removedOld && addedNew;
+            }
         }
         return false;
     }
