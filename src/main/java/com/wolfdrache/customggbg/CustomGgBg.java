@@ -1,6 +1,7 @@
 package com.wolfdrache.customggbg;
 
 import com.wolfdrache.customggbg.commands.BgCommand;
+import com.wolfdrache.customggbg.commands.CustomGgCommand;
 import com.wolfdrache.customggbg.commands.EditCommand;
 import com.wolfdrache.customggbg.commands.GgCommand;
 import com.wolfdrache.customggbg.commands.OwnBgCommand;
@@ -12,6 +13,7 @@ import com.wolfdrache.customggbg.listeners.MsgListener;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.managers.FileManager;
 import com.wolfdrache.customggbg.ui.EditGui;
+import com.wolfdrache.customggbg.ui.MenuGui;
 import com.wolfdrache.customggbg.ui.OptionsGui;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 
@@ -26,6 +28,7 @@ public final class CustomGgBg extends JavaPlugin {
     private OptionsGui optionsGui;
     private OwnMessageGui ownMessageGui;
     private EditGui editGui;
+    private MenuGui menuGui;
 
     @Override
     public void onEnable() {
@@ -37,6 +40,7 @@ public final class CustomGgBg extends JavaPlugin {
         this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this, fileManager);
         this.editGui = new EditGui(fileManager, ownMessageGui);
         this.optionsGui = new OptionsGui(ggReplaceManager, fileManager, editGui);
+        this.menuGui = new MenuGui(optionsGui, ownMessageGui);
         ownMessageGui.setEditGui(editGui);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
@@ -44,10 +48,12 @@ public final class CustomGgBg extends JavaPlugin {
         getServer().getPluginManager().registerEvents(ownMessageGui, this);
         getServer().getPluginManager().registerEvents(editGui, this);
 
-        registerCommandSafely("gg", new GgCommand(optionsGui));
-        registerCommandSafely("bg", new BgCommand(optionsGui));
-        registerCommandSafely("owngg", new OwnGgCommand(ggReplaceManager, ownMessageGui));
-        registerCommandSafely("ownbg", new OwnBgCommand(ggReplaceManager, ownMessageGui));
+        registerCommandSafely("gg", new CustomGgCommand(menuGui));
+        registerCommandSafely("bg", new CustomGgCommand(menuGui));
+        registerCommandSafely("customgg", new GgCommand(optionsGui));
+        registerCommandSafely("custombg", new BgCommand(optionsGui));
+        registerCommandSafely("customowngg", new OwnGgCommand(ggReplaceManager, ownMessageGui));
+        registerCommandSafely("customownbg", new OwnBgCommand(ggReplaceManager, ownMessageGui));
         registerCommandSafely("addoption", new AddOptionCommand(ownMessageGui, fileManager));
         registerCommandSafely("editoption", new EditCommand(optionsGui));
         getLogger().info("CustomGgBg has been enabled!");

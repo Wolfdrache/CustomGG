@@ -152,6 +152,7 @@ public class EditGui implements Listener {
             case EMERALD -> saveChanges(player);
             case MAGMA_CREAM -> cancelChanges(player);
             case BARRIER -> deleteOption(player);
+            default -> {}
         }
     }
 

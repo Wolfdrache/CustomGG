@@ -1,0 +1,209 @@
+package com.wolfdrache.customggbg.ui;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+
+import com.wolfdrache.customggbg.model.OptionGuiMode;
+import com.wolfdrache.customggbg.model.OwnMsgGuiMode;
+
+import net.kyori.adventure.text.Component;
+
+public class MenuGui implements Listener {
+    private final Map<Player, Inventory> playerInventories = new HashMap<>();
+
+    private final OptionsGui optionsGui;
+    private final OwnMessageGui ownMessagesGui;
+
+    private final ItemStack ggOptions;
+    private final ItemStack bgOptions;
+    private final ItemStack ownGG;
+    private final ItemStack ownBG;
+    private final ItemStack editGG;
+    private final ItemStack editBG;
+    private final ItemStack addNewGGOption;
+    private final ItemStack addNewBGOption;
+    private final ItemStack addNewSpecialGGOption;
+    private final ItemStack addNewSpecialBGOption;
+    private final ItemStack noPermission;
+
+    {
+        ItemStack ggItem = new ItemStack(Material.LIME_CONCRETE);
+        var ggMeta = ggItem.getItemMeta();
+        if (ggMeta != null) {
+            ggMeta.displayName(Component.text("§a§lGG Options"));
+            ggItem.setItemMeta(ggMeta);
+        }
+        ggOptions = ggItem;
+
+        ItemStack bgItem = new ItemStack(Material.RED_CONCRETE);
+        var bgMeta = bgItem.getItemMeta();
+        if (bgMeta != null) {
+            bgMeta.displayName(Component.text("§c§lBG Options"));
+            bgItem.setItemMeta(bgMeta);
+        }
+        bgOptions = bgItem;
+
+        ItemStack ownGGItem = new ItemStack(Material.GREEN_CONCRETE);
+        var ownGGMeta = ownGGItem.getItemMeta();
+        if (ownGGMeta != null) {
+            ownGGMeta.displayName(Component.text("§2§lOwn GG"));
+            ownGGItem.setItemMeta(ownGGMeta);
+        }
+        ownGG = ownGGItem;
+
+        ItemStack ownBGItem = new ItemStack(Material.ORANGE_CONCRETE);
+        var ownBGMeta = ownBGItem.getItemMeta();
+        if (ownBGMeta != null) {
+            ownBGMeta.displayName(Component.text("§4§lOwn BG"));
+            ownBGItem.setItemMeta(ownBGMeta);
+        }
+        ownBG = ownBGItem;
+
+        ItemStack editGGItem = new ItemStack(Material.CRAFTING_TABLE);
+        var editGGMeta = editGGItem.getItemMeta();
+        if (editGGMeta != null) {
+            editGGMeta.displayName(Component.text("§a§lEdit GG"));
+            editGGItem.setItemMeta(editGGMeta);
+        }
+        editGG = editGGItem;
+
+        ItemStack editBGItem = new ItemStack(Material.SMITHING_TABLE);
+        var editBGMeta = editBGItem.getItemMeta();
+        if (editBGMeta != null) {
+            editBGMeta.displayName(Component.text("§c§lEdit BG"));
+            editBGItem.setItemMeta(editBGMeta);
+        }
+        editBG = editBGItem;
+
+        ItemStack addNewGGItem = new ItemStack(Material.LIME_DYE);
+        var addNewGGMeta = addNewGGItem.getItemMeta();
+        if (addNewGGMeta != null) {
+            addNewGGMeta.displayName(Component.text("§a§lAdd New GG Option"));
+            addNewGGItem.setItemMeta(addNewGGMeta);
+        }
+        addNewGGOption = addNewGGItem;
+
+        ItemStack addNewBGItem = new ItemStack(Material.RED_DYE);
+        var addNewBGMeta = addNewBGItem.getItemMeta();
+        if (addNewBGMeta != null) {
+            addNewBGMeta.displayName(Component.text("§c§lAdd New BG Option"));
+            addNewBGItem.setItemMeta(addNewBGMeta);
+        }
+        addNewBGOption = addNewBGItem;
+
+        ItemStack addNewSpecialGGItem = new ItemStack(Material.GREEN_DYE);
+        var addNewSpecialGGMeta = addNewSpecialGGItem.getItemMeta();
+        if (addNewSpecialGGMeta != null) {
+            addNewSpecialGGMeta.displayName(Component.text("§2§lAdd New Special GG Option"));
+            addNewSpecialGGItem.setItemMeta(addNewSpecialGGMeta);
+        }
+        addNewSpecialGGOption = addNewSpecialGGItem;
+
+        ItemStack addNewSpecialBGItem = new ItemStack(Material.ORANGE_DYE);
+        var addNewSpecialBGMeta = addNewSpecialBGItem.getItemMeta();
+        if (addNewSpecialBGMeta != null) {
+            addNewSpecialBGMeta.displayName(Component.text("§6§lAdd New Special BG Option"));
+            addNewSpecialBGItem.setItemMeta(addNewSpecialBGMeta);
+        }
+        addNewSpecialBGOption = addNewSpecialBGItem;
+
+        ItemStack noPermissionItem = new ItemStack(Material.BARRIER);
+        var noPermissionMeta = noPermissionItem.getItemMeta();
+        if (noPermissionMeta != null) {
+            noPermissionMeta.displayName(Component.text("§c§lNo Permission"));
+            noPermissionItem.setItemMeta(noPermissionMeta);
+        }
+        noPermission = noPermissionItem;
+    }
+
+    public MenuGui(OptionsGui optionsGui, OwnMessageGui ownMessagesGui) {
+        this.optionsGui = optionsGui;
+        this.ownMessagesGui = ownMessagesGui;
+    }
+
+    public void open(Player player) {
+        /*
+        [00] [01] [GG] [03] [EG] [05] [AN] [07] [08]
+        [09] [OG] [11] [12] [13] [14] [15] [AS] [17]
+        [18] [BG] [20] [21] [22] [23] [24] [AN] [26]
+        [27] [28] [OB] [30] [EB] [32] [AS] [34] [35]
+        */
+        Inventory inventory = Bukkit.createInventory(null, 36, "CustomGG - Main Menu");
+        inventory.setItem(2, ggOptions);
+        inventory.setItem(19, bgOptions);
+        if (player.hasPermission("customgg.ownmsg")) {
+            inventory.setItem(10, ownGG);
+            inventory.setItem(29, ownBG);
+        } else {
+            inventory.setItem(10, noPermission);
+            inventory.setItem(29, noPermission);
+        }
+        if (player.hasPermission("customgg.edit")) {
+            inventory.setItem(4, editGG);
+            inventory.setItem(31, editBG);
+        } else {
+            inventory.setItem(4, noPermission);
+            inventory.setItem(31, noPermission);
+        }
+        if (player.hasPermission("customgg.add")) {
+            inventory.setItem(6, addNewGGOption);
+            inventory.setItem(16, addNewSpecialGGOption);
+            inventory.setItem(25 , addNewBGOption);
+            inventory.setItem(33, addNewSpecialBGOption);
+        } else {
+            inventory.setItem(6, noPermission);
+            inventory.setItem(16, noPermission);
+            inventory.setItem(25 , noPermission);
+            inventory.setItem(33, noPermission);
+        }
+        playerInventories.put(player, inventory);
+        player.openInventory(inventory);
+    }
+
+    @EventHandler
+    public void onInventoryClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!playerInventories.containsKey(player)) return;
+        if (!event.getClickedInventory().equals(playerInventories.get(player))) return;
+        if (event.getCurrentItem() == null) return;
+        ItemStack clickedItem = event.getCurrentItem();
+        if (clickedItem.isSimilar(ggOptions)){
+            optionsGui.open(player, OptionGuiMode.GG, 1);
+        } else if (clickedItem.isSimilar(bgOptions)) {
+            optionsGui.open(player, OptionGuiMode.BG, 1);
+        } else if (clickedItem.isSimilar(ownGG)) {
+            ownMessagesGui.open(player, "&a&lGG", OwnMsgGuiMode.GG);
+        } else if (clickedItem.isSimilar(ownBG)) {
+            ownMessagesGui.open(player, "&c&lBG", OwnMsgGuiMode.BG);
+        } else if (clickedItem.isSimilar(editGG)) {
+            optionsGui.open(player, OptionGuiMode.EditGG, 1);
+        } else if (clickedItem.isSimilar(editBG)) {
+            optionsGui.open(player, OptionGuiMode.EditBG, 1);
+        } else if (clickedItem.isSimilar(addNewGGOption)) {
+            ownMessagesGui.open(player, "Add New GG Option", OwnMsgGuiMode.AddGG);
+        } else if (clickedItem.isSimilar(addNewBGOption)) {
+            ownMessagesGui.open(player, "Add New BG Option", OwnMsgGuiMode.AddBG);
+        } else if (clickedItem.isSimilar(addNewSpecialGGOption)) {
+            ownMessagesGui.open(player, "Add New Special GG Option", OwnMsgGuiMode.AddSpecialGG);
+        } else if (clickedItem.isSimilar(addNewSpecialBGOption)) {
+            ownMessagesGui.open(player, "Add New Special BG Option", OwnMsgGuiMode.AddSpecialBG);
+        }
+    }
+
+    @EventHandler
+    public void onInventoryClose(InventoryCloseEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) return;
+        if (!playerInventories.containsKey(player) || !event.getInventory().equals(playerInventories.get(player))) return;
+        playerInventories.remove(player);
+    }
+}
