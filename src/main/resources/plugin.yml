@@ -6,28 +6,18 @@ description: A Minecraft 1.19.3 Paper plugin
 author: Wolfdrache
 depend: [ProtocolLib]
 commands:
-  customgg:
-    description: opens a GUI to set a text to replace the default "gg" message
-    usage: /customgg
-  custombg:
-    description: opens a GUI to set a text to replace the default "bg" message
-    usage: /custombg
-  customowngg:
+  owngg:
     description: Sets a custom text to replace the default "gg" message
-    usage: /customowngg [message]
+    usage: /owngg [message]
     permission: customggbg.ownggbg
-  customownbg:
+  ownbg:
     description: Sets a custom text to replace the default "bg" message
-    usage: /customownbg [message]
+    usage: /ownbg [message]
     permission: customggbg.ownggbg
   addoption:
     description: Adds a new gg/bg/specialGg/specialBg Option to config
     usage: /addoption [option] [message]
     permission: customggbg.addoption
-  editoption:
-    description: Edits an existing gg/bg Option in config (or a specialGg/specialBg option if the player has permission)
-    usage: /editoption [option]
-    permission: customggbg.editoption
   gg:
     description: Opens a GUI to set custom gg/bg/specialGg/specialBg messages and edit existing gg/bg options (or specialGg/specialBg options if the player has permission)
     usage: /gg
