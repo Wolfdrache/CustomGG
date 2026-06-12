@@ -64,7 +64,7 @@ public class MenuGui implements Listener {
         ItemStack ownBGItem = new ItemStack(Material.ORANGE_CONCRETE);
         var ownBGMeta = ownBGItem.getItemMeta();
         if (ownBGMeta != null) {
-            ownBGMeta.displayName(Component.text("§4§lOwn BG"));
+            ownBGMeta.displayName(Component.text("§6§lOwn BG"));
             ownBGItem.setItemMeta(ownBGMeta);
         }
         ownBG = ownBGItem;
@@ -80,7 +80,7 @@ public class MenuGui implements Listener {
         ItemStack editBGItem = new ItemStack(Material.SMITHING_TABLE);
         var editBGMeta = editBGItem.getItemMeta();
         if (editBGMeta != null) {
-            editBGMeta.displayName(Component.text("§c§lEdit BG"));
+            editBGMeta.displayName(Component.text("§4§lEdit BG"));
             editBGItem.setItemMeta(editBGMeta);
         }
         editBG = editBGItem;
