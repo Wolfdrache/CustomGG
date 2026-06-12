@@ -44,6 +44,7 @@ public final class CustomGgBg extends JavaPlugin {
         getServer().getPluginManager().registerEvents(optionsGui, this);
         getServer().getPluginManager().registerEvents(ownMessageGui, this);
         getServer().getPluginManager().registerEvents(editGui, this);
+        getServer().getPluginManager().registerEvents(menuGui, this);
 
         registerCommandSafely("gg", new CustomGgCommand(menuGui));
         registerCommandSafely("bg", new CustomGgCommand(menuGui));
