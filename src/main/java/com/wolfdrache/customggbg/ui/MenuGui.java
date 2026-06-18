@@ -135,18 +135,18 @@ public class MenuGui implements Listener {
         /*
         [00] [01] [GG] [03] [EG] [05] [AN] [07] [08]
         [09] [OG] [11] [12] [13] [14] [15] [AS] [17]
-        [18] [BG] [20] [21] [22] [23] [24] [AN] [26]
-        [27] [28] [OB] [30] [EB] [32] [AS] [34] [35]
+        [18] [OB] [20] [21] [22] [23] [24] [AS] [26]
+        [27] [28] [BG] [30] [EB] [32] [AN] [34] [35]
         */
         Inventory inventory = Bukkit.createInventory(null, 36, "CustomGG - Main Menu");
         inventory.setItem(2, ggOptions);
         inventory.setItem(19, bgOptions);
         if (player.hasPermission("customgg.ownmsg")) {
             inventory.setItem(10, ownGG);
-            inventory.setItem(29, ownBG);
+            inventory.setItem(19, ownBG);
         } else {
             inventory.setItem(10, noPermission);
-            inventory.setItem(29, noPermission);
+            inventory.setItem(19, noPermission);
         }
         if (player.hasPermission("customgg.edit")) {
             inventory.setItem(4, editGG);
@@ -158,13 +158,13 @@ public class MenuGui implements Listener {
         if (player.hasPermission("customgg.add")) {
             inventory.setItem(6, addNewGGOption);
             inventory.setItem(16, addNewSpecialGGOption);
-            inventory.setItem(25 , addNewBGOption);
-            inventory.setItem(33, addNewSpecialBGOption);
+            inventory.setItem(33 , addNewBGOption);
+            inventory.setItem(25, addNewSpecialBGOption);
         } else {
             inventory.setItem(6, noPermission);
             inventory.setItem(16, noPermission);
-            inventory.setItem(25 , noPermission);
-            inventory.setItem(33, noPermission);
+            inventory.setItem(33 , noPermission);
+            inventory.setItem(25, noPermission);
         }
         playerInventories.put(player, inventory);
         player.openInventory(inventory);
@@ -175,27 +175,37 @@ public class MenuGui implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (!playerInventories.containsKey(player)) return;
         if (!event.getClickedInventory().equals(playerInventories.get(player))) return;
-        if (event.getCurrentItem() == null) return;
         ItemStack clickedItem = event.getCurrentItem();
+        if (clickedItem == null) return;
         if (clickedItem.isSimilar(ggOptions)){
+            event.setCancelled(true);
             optionsGui.open(player, OptionGuiMode.GG, 1);
         } else if (clickedItem.isSimilar(bgOptions)) {
+            event.setCancelled(true);
             optionsGui.open(player, OptionGuiMode.BG, 1);
         } else if (clickedItem.isSimilar(ownGG)) {
+            event.setCancelled(true);
             ownMessagesGui.open(player, "&a&lGG", OwnMsgGuiMode.GG);
         } else if (clickedItem.isSimilar(ownBG)) {
+            event.setCancelled(true);
             ownMessagesGui.open(player, "&c&lBG", OwnMsgGuiMode.BG);
         } else if (clickedItem.isSimilar(editGG)) {
+            event.setCancelled(true);
             optionsGui.open(player, OptionGuiMode.EditGG, 1);
         } else if (clickedItem.isSimilar(editBG)) {
+            event.setCancelled(true);
             optionsGui.open(player, OptionGuiMode.EditBG, 1);
         } else if (clickedItem.isSimilar(addNewGGOption)) {
+            event.setCancelled(true);
             ownMessagesGui.open(player, "Add New GG Option", OwnMsgGuiMode.AddGG);
         } else if (clickedItem.isSimilar(addNewBGOption)) {
+            event.setCancelled(true);
             ownMessagesGui.open(player, "Add New BG Option", OwnMsgGuiMode.AddBG);
         } else if (clickedItem.isSimilar(addNewSpecialGGOption)) {
+            event.setCancelled(true);
             ownMessagesGui.open(player, "Add New Special GG Option", OwnMsgGuiMode.AddSpecialGG);
         } else if (clickedItem.isSimilar(addNewSpecialBGOption)) {
+            event.setCancelled(true);
             ownMessagesGui.open(player, "Add New Special BG Option", OwnMsgGuiMode.AddSpecialBG);
         }
     }
