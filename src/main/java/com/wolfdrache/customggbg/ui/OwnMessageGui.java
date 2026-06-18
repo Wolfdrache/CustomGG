@@ -30,6 +30,7 @@ public class OwnMessageGui implements Listener {
     private EditGui editGui;
 
     private final Map<UUID, OwnMsgGuiData> pendingGuiData = new HashMap<>();
+    private final Set<UUID> colorButtonReopen = new HashSet<>();
 
     public OwnMessageGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin, FileManager fileManager) {
         this.ggReplaceManager = ggReplaceManager;
@@ -91,9 +92,14 @@ public class OwnMessageGui implements Listener {
                 .onClose(state -> {
                     UUID playerId = state.getPlayer().getUniqueId();
                     OwnMsgGuiData data = pendingGuiData.get(playerId);
+                    if (colorButtonReopen.contains(playerId)){
+                        colorButtonReopen.remove(playerId);
+                        return;
+                    }
                     if (mode.isEdit && data != null && !data.completedEditRename && editGui != null) {
                         editGui.removeSession(playerId);
                     }
+                    colorButtonReopen.remove(playerId);
                     restoreInventory(state.getPlayer());
                     pendingGuiData.remove(playerId);
                 })
@@ -191,6 +197,7 @@ public class OwnMessageGui implements Listener {
 
         Bukkit.getScheduler().runTask(plugin, () -> {
             OwnMsgGuiMode mode = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("", OwnMsgGuiMode.GG, new ItemStack[0])).mode;
+            colorButtonReopen.add(id);
             player.closeInventory();
             open(player, newText, mode);
         });
