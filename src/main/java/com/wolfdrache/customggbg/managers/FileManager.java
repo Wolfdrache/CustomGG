@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 
 import com.wolfdrache.customggbg.CustomGgBg;
+import com.wolfdrache.customggbg.model.PlayerReplaceModel;
 import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -41,7 +42,7 @@ public class FileManager {
     
     public boolean removeOption(ReplaceTextModel optionModel) {
         if (changeOptions(optionModel, (options) -> options.remove(optionModel.text))) {
-            removeBoughtOptionAllPlayer(optionModel.text, optionModel.isGg);
+            removeOptionAllPlayer(optionModel.text, optionModel.isGg);
             return true;
         }
         return false;
@@ -55,7 +56,7 @@ public class FileManager {
                     if (index >= 0) options.set(index, edited.text);
                     else options.add(edited.text);
                 })) {
-                    replaceBoughtOptionAllPlayer(original.text, edited.text, original.isGg);
+                    replaceOptionAllPlayer(original.text, edited.text, original.isGg);
                     return true;
                 } else {
                     return false;
@@ -66,7 +67,7 @@ public class FileManager {
                 if(addedNew) removedOld = removeOption(original);
                 else removedOld = false;
                 if (removedOld && addedNew) {
-                    replaceBoughtOptionAllPlayer(original.text, edited.text, original.isGg);
+                    replaceOptionAllPlayer(original.text, edited.text, original.isGg);
                     return true;
                 }
             }
@@ -98,63 +99,86 @@ public class FileManager {
         return plugin.getConfig().getInt("price." + (isSpecial ? "special" : "normal"), 100);
     }
 
-    public List<String> getBoughtOptions(Player player, boolean isGG) {
+    public PlayerReplaceModel getPlayerReplaces(Player player){
         YamlConfiguration config = YamlConfiguration.loadConfiguration(boughtOptionsFile);
         UUID playerId = player.getUniqueId();
-        String key = playerId.toString() + "." + (isGG ? "ggs" : "bgs");
-        return config.getStringList(key);
+        List<String> boughtGgs = config.getStringList(playerId + ".bought.ggs");
+        List<String> boughtBgs = config.getStringList(playerId + ".bought.bgs");
+        List<String> favoriteGgs = config.getStringList(playerId + ".favorites.ggs");
+        List<String> favoriteBgs = config.getStringList(playerId + ".favorites.bgs");
+        String selectedGg = config.getString(playerId + ".selected.gg", null);
+        String selectedBg = config.getString(playerId + ".selected.bg", null);
+        return new PlayerReplaceModel(selectedGg, selectedBg, favoriteGgs, favoriteBgs, boughtGgs, boughtBgs);
     }
 
-    public void addBoughtOption(Player player, String optionStr, boolean isGG) {
+    public void saveBoughtFile(Player player, PlayerReplaceModel model) {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(boughtOptionsFile);
         UUID playerId = player.getUniqueId();
-        List<String> optionsGG = config.getStringList(playerId + "." + "ggs");
-        List<String> optionsBG = config.getStringList(playerId + "." + "bgs");
-        List<String> options = isGG ? optionsGG : optionsBG;
-        if (!options.contains(optionStr)) {
-            options.add(optionStr);
-            saveBoughtFile(player, optionsGG, optionsBG, config);
-        }
-    }
-
-    private void removeBoughtOptionAllPlayer(String optionStr, boolean isGG) {
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(boughtOptionsFile);
-        for (String playerIdStr : config.getKeys(false)) {
-            Player player = plugin.getServer().getPlayer(UUID.fromString(playerIdStr));
-            List<String> optionsGG = config.getStringList(playerIdStr + ".ggs");
-            List<String> optionsBG = config.getStringList(playerIdStr + ".bgs");
-            List<String> options = isGG ? optionsGG : optionsBG;
-            if (options.contains(optionStr)) {
-                options.remove(optionStr);
-            }
-            saveBoughtFile(player, optionsGG, optionsBG, config);
-        }
-    }
-
-    private void replaceBoughtOptionAllPlayer(String originalStr, String newStr, boolean isGG) {
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(boughtOptionsFile);
-        for (String playerIdStr : config.getKeys(false)) {
-            Player player = plugin.getServer().getPlayer(UUID.fromString(playerIdStr));
-            List<String> optionsGG = config.getStringList(playerIdStr + ".ggs");
-            List<String> optionsBG = config.getStringList(playerIdStr + ".bgs");
-            List<String> options = isGG ? optionsGG : optionsBG;
-            if (options.contains(originalStr)) {
-                options.remove(originalStr);
-                options.add(newStr);
-            }
-            saveBoughtFile(player, optionsGG, optionsBG, config);
-        }
-    }
-
-    private void saveBoughtFile(Player player, List<String> ggs, List<String> bgs, YamlConfiguration config) {
-        UUID playerId = player.getUniqueId();
-        config.set(playerId.toString() + ".playerName", player.getName());
-        config.set(playerId.toString() + ".ggs", ggs);
-        config.set(playerId.toString() + ".bgs", bgs);
+        config.set(playerId + ".playerName", player.getName());
+        config.set(playerId + ".bought.ggs", model.boughtGgs);
+        config.set(playerId + ".bought.bgs", model.boughtBgs);
+        config.set(playerId + ".favorites.ggs", model.favoriteGgs);
+        config.set(playerId + ".favorites.bgs", model.favoriteBgs);
+        config.set(playerId + ".selected.gg", model.ggReplace);
+        config.set(playerId + ".selected.bg", model.bgReplace);
         try {
             config.save(boughtOptionsFile);
         } catch (Exception e) {
             plugin.getLogger().log(Level.WARNING, "Couldn't save bought options for player " + player.getName() + ": ", e);
+        }
+    }
+
+    public void removeOptionAllPlayer(String optionStr, boolean isGG) {
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(boughtOptionsFile);
+        for (String playerIdStr : config.getKeys(false)) {
+            Player player = plugin.getServer().getPlayer(UUID.fromString(playerIdStr));
+            PlayerReplaceModel model = getPlayerReplaces(player);
+            if (isGG){
+                model.boughtGgs.remove(optionStr);
+                model.favoriteGgs.remove(optionStr);
+                if (model.ggReplace.equals(optionStr))
+                    model.ggReplace = null;
+            } else {
+                model.boughtBgs.remove(optionStr);
+                model.favoriteBgs.remove(optionStr);
+                if (model.bgReplace.equals(optionStr))
+                    model.bgReplace = null;
+            }
+            saveBoughtFile(player, model);
+        }
+    }
+
+    public void replaceOptionAllPlayer(String originalStr, String newStr, boolean isGG) {
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(boughtOptionsFile);
+        for (String playerIdStr : config.getKeys(false)) {
+            Player player = plugin.getServer().getPlayer(UUID.fromString(playerIdStr));
+            PlayerReplaceModel model = getPlayerReplaces(player);
+            if (isGG){
+                if (model.boughtGgs.contains(originalStr)){
+                    model.boughtGgs.remove(originalStr);
+                    model.boughtGgs.add(newStr);
+                }
+                if (model.favoriteGgs.contains(originalStr)){
+                    model.favoriteGgs.remove(originalStr);
+                    model.favoriteGgs.add(newStr);
+                }
+                if (model.ggReplace.equals(originalStr)){
+                    model.ggReplace = newStr;
+                }
+            } else {
+                if (model.boughtBgs.contains(originalStr)){
+                    model.boughtBgs.remove(originalStr);
+                    model.boughtBgs.add(newStr);
+                }
+                if (model.favoriteBgs.contains(originalStr)){
+                    model.favoriteBgs.remove(originalStr);
+                    model.favoriteBgs.add(newStr);
+                }
+                if (model.bgReplace.equals(originalStr)){
+                    model.bgReplace = newStr;
+                }
+            }
+            saveBoughtFile(player, model);
         }
     }
 }

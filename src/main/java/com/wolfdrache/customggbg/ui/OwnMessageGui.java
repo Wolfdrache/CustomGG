@@ -76,7 +76,7 @@ public class OwnMessageGui implements Listener {
                         data.completedEditRename = true;
                         editGui.open(player, new ReplaceTextModel(text, mode.isGG, mode.isSpecial));
                     } else {
-                        ggReplaceManager.setReplace(player.getUniqueId(), colored, mode.isGG);
+                        ggReplaceManager.setReplace(player, colored, mode.isGG);
                         player.sendMessage("Set " + (mode.isGG ? "GG" : "BG") + " to: " + colored);
                     }
 

@@ -4,7 +4,7 @@ import com.wolfdrache.customggbg.commands.CustomGgCommand;
 import com.wolfdrache.customggbg.commands.OwnBgCommand;
 import com.wolfdrache.customggbg.commands.OwnGgCommand;
 import com.wolfdrache.customggbg.commands.AddOptionCommand;
-
+import com.wolfdrache.customggbg.listeners.ConnectionListener;
 import com.wolfdrache.customggbg.listeners.MsgListener;
 
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
@@ -45,17 +45,19 @@ public final class CustomGgBg extends JavaPlugin {
         saveDefaultConfig();
         saveResource("ggOptions.yml", false);
         saveResource("specialOptions.yml", false);
+        saveResource("bought.yml", false);
 
         this.fileManager = new FileManager(this);
         this.coinManager = new CoinManager(economy);
-        this.ggReplaceManager = new GgReplaceManager();
+        this.ggReplaceManager = new GgReplaceManager(fileManager);
         this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this, fileManager);
-        this.editGui = new EditGui(fileManager, ownMessageGui);
+        this.editGui = new EditGui(ggReplaceManager, ownMessageGui);
         this.optionsGui = new OptionsGui(ggReplaceManager, fileManager, coinManager, editGui);
         this.menuGui = new MenuGui(optionsGui, ownMessageGui);
         ownMessageGui.setEditGui(editGui);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
+        getServer().getPluginManager().registerEvents(new ConnectionListener(ggReplaceManager), this);
         getServer().getPluginManager().registerEvents(optionsGui, this);
         getServer().getPluginManager().registerEvents(ownMessageGui, this);
         getServer().getPluginManager().registerEvents(editGui, this);

@@ -19,20 +19,20 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import com.wolfdrache.customggbg.managers.FileManager;
+import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.model.OwnMsgGuiMode;
 import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
 public class EditGui implements Listener {
 
-    private final FileManager fileManager;
+    private final GgReplaceManager ggReplaceManager;
 
     private final HashMap<UUID, EditGuiData> activeSessions = new HashMap<>();
 
     private final OwnMessageGui ownMessageGui;
 
-    public EditGui(FileManager fileManager, OwnMessageGui ownMessageGui) {
-        this.fileManager = fileManager;
+    public EditGui(GgReplaceManager ggReplaceManager, OwnMessageGui ownMessageGui) {
+        this.ggReplaceManager = ggReplaceManager;
         this.ownMessageGui = ownMessageGui;
     }
 
@@ -175,7 +175,7 @@ public class EditGui implements Listener {
             return;
         }
         ReplaceTextModel originalModel = activeSessions.get(player.getUniqueId()).original;
-        if(fileManager.removeOption(originalModel)){
+        if(ggReplaceManager.removeOption(originalModel)){
             player.sendMessage("§aOption: " + ChatColor.translateAlternateColorCodes('&', originalModel.text) + "§a deleted successfully!");
         } else {
             player.sendMessage("§cFailed to delete option. Please try again.");
@@ -212,7 +212,7 @@ public class EditGui implements Listener {
     private void saveChanges(Player player) {
         EditGuiData data = activeSessions.get(player.getUniqueId());
 
-        if(fileManager.replaceTextModel(data.original, data.edited)) {
+        if(ggReplaceManager.replaceTextModel(data.original, data.edited)) {
             player.sendMessage(ChatColor.translateAlternateColorCodes('&', data.original.text) + "§a has been updated to: §f" + ChatColor.translateAlternateColorCodes('&', data.edited.text));
         } else {
             player.sendMessage("§cFailed to save changes. Please try again.");

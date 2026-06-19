@@ -207,14 +207,14 @@ public class OptionsGui implements Listener {
                 return;
             }
             
-            List<String> boughtOptions = fileManager.getBoughtOptions(player, data.mode().isGG);
+            List<String> boughtOptions = ggReplaceManager.getBoughtOptions(player, data.mode().isGG);
             String optionStr = clickedItem.getItemMeta().getPersistentDataContainer().get(rawOptionKey, PersistentDataType.STRING);
             if (optionStr == null) return;
             if (!boughtOptions.contains(optionStr) && !player.hasPermission("customggbg.alloptions")) {
                 int price = fileManager.getOptionPrice(isOptionSpecial(data.mode(), optionStr));
                 if (coinManager.hasEnoughCoins(player, price)) {
                     coinManager.withdrawPlayer(player, price);
-                    fileManager.addBoughtOption(player, optionStr, data.mode().isGG);
+                    ggReplaceManager.addBoughtOption(player, optionStr, data.mode().isGG);
                     player.sendMessage(Component.text("You have purchased the option: " + optionStr));
                     open(player, data.mode(), data.page());
                     return;
@@ -227,7 +227,7 @@ public class OptionsGui implements Listener {
             if (event.getClick() == ClickType.RIGHT){
                 String option = clickedItem.getItemMeta().getDisplayName();
                 if (option == null) return;
-                if(ggReplaceManager.updateFavorites(playerId, option, data.mode().isGG)){
+                if(ggReplaceManager.updateFavorites(player, option, data.mode().isGG)){
                     player.sendMessage("Added " + option + "§f to favorites!");
                 } else {
                     player.sendMessage("Removed " + option + "§f from favorites!");
@@ -237,13 +237,16 @@ public class OptionsGui implements Listener {
             }
 
             Component option = clickedItem.getItemMeta().displayName();
-            player.sendMessage(
-                Component.text("Your '")
-                    .append(Component.text((data.mode().isGG ? "gg" : "bg")))
-                    .append(Component.text("' message is now "))
-                    .append(option)
-            );
-            ggReplaceManager.setReplace(playerId, LegacyComponentSerializer.legacyAmpersand().serialize(option), data.mode().isGG);
+            if (ggReplaceManager.setReplace(player, LegacyComponentSerializer.legacyAmpersand().serialize(option), data.mode().isGG)){
+                player.sendMessage(
+                    Component.text("Your '")
+                        .append(Component.text((data.mode().isGG ? "gg" : "bg")))
+                        .append(Component.text("' message is now "))
+                        .append(option)
+                );
+            } else {
+                player.sendMessage("Your " + (data.mode().isGG ? "gg" : "bg") + "has reseted");
+            }
             player.closeInventory();
         }
     }
@@ -258,13 +261,13 @@ public class OptionsGui implements Listener {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            String selectedOption = ggReplaceManager.getReplace(player.getUniqueId(), mode.isGG);
+            String selectedOption = ggReplaceManager.getReplace(player, mode.isGG);
             String strippedSelectedOption = selectedOption == null ? null : ChatColor.stripColor(selectedOption);
-            List<String> favoriteOptions = ggReplaceManager.getFavorites(player.getUniqueId(), mode.isGG);
+            List<String> favoriteOptions = ggReplaceManager.getFavorites(player, mode.isGG);
             List<String> strippedFavoriteOptions = favoriteOptions.stream().map(ChatColor::stripColor).toList();
             List<String> lore = new ArrayList<>();
 
-            List<String> boughtOptions = fileManager.getBoughtOptions(player, mode.isGG);
+            List<String> boughtOptions = ggReplaceManager.getBoughtOptions(player, mode.isGG);
             if (boughtOptions.contains(name) || player.hasPermission("customggbg.alloptions")) {
                 lore.add("§a§lPurchased");
             } else {

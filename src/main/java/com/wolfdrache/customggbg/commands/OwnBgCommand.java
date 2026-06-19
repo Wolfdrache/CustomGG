@@ -39,7 +39,7 @@ public class OwnBgCommand implements TabExecutor {
         }
 
         String message = String.join(" ", args);
-        ggReplaceManager.setReplace(player.getUniqueId(), message, false);
+        ggReplaceManager.setReplace(player, message, false);
         player.sendMessage(ChatColor.translateAlternateColorCodes('&', "Your custom BG message has been set to: " + message));
         return true;
     }
