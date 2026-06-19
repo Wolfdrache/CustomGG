@@ -18,6 +18,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
@@ -205,6 +206,13 @@ public class OptionsGui implements Listener {
                 editGui.open(player, new ReplaceTextModel(option, data.mode().isGG, clickedItem.getType() == Material.NAME_TAG));
                 return;
             }
+            if (event.getClick() == ClickType.RIGHT){
+                String option = clickedItem.getItemMeta().getDisplayName();
+                if (option == null) return;
+                ggReplaceManager.updateFavorites(playerId, option, data.mode().isGG);
+                open(player, data.mode(), data.page());
+                return;
+            }
             
             List<String> boughtOptions = fileManager.getBoughtOptions(player, data.mode().isGG);
             String optionStr = clickedItem.getItemMeta().getPersistentDataContainer().get(rawOptionKey, PersistentDataType.STRING);
@@ -245,6 +253,8 @@ public class OptionsGui implements Listener {
         if (meta != null) {
             String selectedOption = ggReplaceManager.getReplace(player.getUniqueId(), mode.isGG);
             String strippedSelectedOption = selectedOption == null ? null : ChatColor.stripColor(selectedOption);
+            List<String> favoriteOptions = ggReplaceManager.getFavorites(player.getUniqueId(), mode.isGG);
+            List<String> strippedFavoriteOptions = favoriteOptions.stream().map(ChatColor::stripColor).toList();
             List<String> lore = new ArrayList<>();
 
             List<String> boughtOptions = fileManager.getBoughtOptions(player, mode.isGG);
@@ -260,8 +270,16 @@ public class OptionsGui implements Listener {
                 }
             }
 
-            if (name != null && name.equals(strippedSelectedOption)) {
-                lore.add("§a§lCurrently Selected");
+            if (favoriteOptions.isEmpty()) {
+                if (strippedSelectedOption.equals(ChatColor.stripColor(name))) {
+                    lore.add("§a§lSelected");
+                    meta.addEnchant(Enchantment.DURABILITY, 1, true);
+                    meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+                }
+            }
+
+            if (strippedFavoriteOptions.contains(ChatColor.stripColor(name))) {
+                lore.add("§a§lFavorite");
                 meta.addEnchant(Enchantment.DURABILITY, 1, true);
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
