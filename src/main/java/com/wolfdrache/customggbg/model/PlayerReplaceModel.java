@@ -22,12 +22,14 @@ public class PlayerReplaceModel {
         return list.get(index);
     }
 
-    public void updateFavorites(String option, boolean isGg) {
+    public boolean updateFavorites(String option, boolean isGg) {
         List<String> favorites = isGg ? favoriteGgs : favoriteBgs;
         if (favorites.contains(option)) {
             favorites.remove(option);
+            return false;
         } else {
             favorites.add(option);
+            return true;
         }
     }
 

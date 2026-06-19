@@ -23,9 +23,9 @@ public class GgReplaceManager {
         return isGg ? "&a&lGG" : "&c&lBG";
     }
 
-    public void updateFavorites(UUID uuid, String option, boolean isGg) {
+    public boolean updateFavorites(UUID uuid, String option, boolean isGg) {
         PlayerReplaceModel model = playerReplaceModels.computeIfAbsent(uuid, k -> new PlayerReplaceModel());
-        model.updateFavorites(option, isGg);
+        return model.updateFavorites(option, isGg);
     }
 
     public List<String> getFavorites(UUID uniqueId, boolean isGG) {

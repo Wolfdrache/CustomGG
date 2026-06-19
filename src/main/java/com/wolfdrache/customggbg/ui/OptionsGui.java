@@ -206,13 +206,6 @@ public class OptionsGui implements Listener {
                 editGui.open(player, new ReplaceTextModel(option, data.mode().isGG, clickedItem.getType() == Material.NAME_TAG));
                 return;
             }
-            if (event.getClick() == ClickType.RIGHT){
-                String option = clickedItem.getItemMeta().getDisplayName();
-                if (option == null) return;
-                ggReplaceManager.updateFavorites(playerId, option, data.mode().isGG);
-                open(player, data.mode(), data.page());
-                return;
-            }
             
             List<String> boughtOptions = fileManager.getBoughtOptions(player, data.mode().isGG);
             String optionStr = clickedItem.getItemMeta().getPersistentDataContainer().get(rawOptionKey, PersistentDataType.STRING);
@@ -223,10 +216,24 @@ public class OptionsGui implements Listener {
                     coinManager.withdrawPlayer(player, price);
                     fileManager.addBoughtOption(player, optionStr, data.mode().isGG);
                     player.sendMessage(Component.text("You have purchased the option: " + optionStr));
+                    open(player, data.mode(), data.page());
+                    return;
                 } else {
                     player.sendMessage(Component.text("You don't have enough coins to purchase this option."));
                     return;
                 }
+            }
+
+            if (event.getClick() == ClickType.RIGHT){
+                String option = clickedItem.getItemMeta().getDisplayName();
+                if (option == null) return;
+                if(ggReplaceManager.updateFavorites(playerId, option, data.mode().isGG)){
+                    player.sendMessage("Added " + option + "§f to favorites!");
+                } else {
+                    player.sendMessage("Removed " + option + "§f from favorites!");
+                }
+                open(player, data.mode(), data.page());
+                return;
             }
 
             Component option = clickedItem.getItemMeta().displayName();
