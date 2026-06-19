@@ -4,7 +4,7 @@ main: com.wolfdrache.customggbg.CustomGgBg
 api-version: 1.19
 description: A Minecraft 1.19.3 Paper plugin
 author: Wolfdrache
-depend: [ProtocolLib]
+depend: [ProtocolLib, Vault]
 commands:
   owngg:
     description: Sets a custom text to replace the default "gg" message
@@ -32,6 +32,10 @@ permissions:
 
   customggbg.specialoptions:
     description: Allows players to set special custom gg and bg messages that only they can see
+    default: op
+  
+  customggbg.allOptions:
+    description: Allows players to use all options without buying them
     default: op
 
   customggbg.addoption:

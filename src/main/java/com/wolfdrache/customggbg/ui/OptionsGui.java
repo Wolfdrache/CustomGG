@@ -1,5 +1,6 @@
 package com.wolfdrache.customggbg.ui;
 
+import com.wolfdrache.customggbg.managers.CoinManager;
 import com.wolfdrache.customggbg.managers.FileManager;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.model.OptionGuiData;
@@ -67,14 +68,16 @@ public class OptionsGui implements Listener {
     private List<String> specialBgOptions;
 
     private final FileManager fileManager;
+    private final CoinManager coinManager;
 
     private final EditGui editGui;
 
     private final NamespacedKey rawOptionKey;
 
-    public OptionsGui(GgReplaceManager ggReplaceManager, FileManager fileManager, EditGui editGui) {
+    public OptionsGui(GgReplaceManager ggReplaceManager, FileManager fileManager, CoinManager coinManager, EditGui editGui) {
         this.ggReplaceManager = ggReplaceManager;
         this.fileManager = fileManager;
+        this.coinManager = coinManager;
         this.editGui = editGui;
         this.rawOptionKey = new NamespacedKey("customggbg", "raw_option");
     }
@@ -202,6 +205,22 @@ public class OptionsGui implements Listener {
                 editGui.open(player, new ReplaceTextModel(option, data.mode().isGG, clickedItem.getType() == Material.NAME_TAG));
                 return;
             }
+            
+            List<String> boughtOptions = fileManager.getBoughtOptions(player, data.mode().isGG);
+            String optionStr = clickedItem.getItemMeta().getPersistentDataContainer().get(rawOptionKey, PersistentDataType.STRING);
+            if (optionStr == null) return;
+            if (!boughtOptions.contains(optionStr) && !player.hasPermission("customggbg.alloptions")) {
+                int price = fileManager.getOptionPrice(isOptionSpecial(data.mode(), optionStr));
+                if (coinManager.hasEnoughCoins(player, price)) {
+                    coinManager.withdrawPlayer(player, price);
+                    fileManager.addBoughtOption(player, optionStr, data.mode().isGG);
+                    player.sendMessage(Component.text("You have purchased the option: " + optionStr));
+                } else {
+                    player.sendMessage(Component.text("You don't have enough coins to purchase this option."));
+                    return;
+                }
+            }
+
             Component option = clickedItem.getItemMeta().displayName();
             player.sendMessage(
                 Component.text("Your '")
@@ -226,12 +245,27 @@ public class OptionsGui implements Listener {
         if (meta != null) {
             String selectedOption = ggReplaceManager.getReplace(player.getUniqueId(), mode.isGG);
             String strippedSelectedOption = selectedOption == null ? null : ChatColor.stripColor(selectedOption);
+            List<String> lore = new ArrayList<>();
+
+            List<String> boughtOptions = fileManager.getBoughtOptions(player, mode.isGG);
+            if (boughtOptions.contains(name) || player.hasPermission("customggbg.alloptions")) {
+                lore.add("§a§lPurchased");
+            } else {
+                int price = fileManager.getOptionPrice(isOptionSpecial(mode, name));
+                lore.add("§cPrice: " + price + " Coins");
+                if (coinManager.hasEnoughCoins(player, price)) {
+                    lore.add("§7Click to purchase");
+                } else {
+                    lore.add("§cYou don't have enough coins");
+                }
+            }
 
             if (name != null && name.equals(strippedSelectedOption)) {
-                meta.setLore(List.of(ChatColor.translateAlternateColorCodes('&', "&a&lCurrently Selected")));
+                lore.add("§a§lCurrently Selected");
                 meta.addEnchant(Enchantment.DURABILITY, 1, true);
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
+            meta.setLore(lore);
             meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', name));
             meta.getPersistentDataContainer().set(rawOptionKey, PersistentDataType.STRING, name);
             item.setItemMeta(meta);
