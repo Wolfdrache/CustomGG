@@ -25,14 +25,14 @@ public class GgReplaceManager {
     public boolean setReplace(Player player, String replaceText, boolean isGg) {
         PlayerReplaceModel model = playerReplaceModels.computeIfAbsent(player, k -> fileManager.getPlayerReplaces(player));
         if (isGg){
-            if (model.ggReplace.equals(replaceText)){
+            if (model.ggReplace != null && model.ggReplace.equals(replaceText)){
                 model.ggReplace = null;
                 return false;
             }
             model.ggReplace = replaceText;
             return true;
         } else {
-            if (model.bgReplace.equals(replaceText)){
+            if (model.bgReplace != null && model.bgReplace.equals(replaceText)){
                 model.bgReplace = null;
                 return false;
             }

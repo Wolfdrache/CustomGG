@@ -215,7 +215,13 @@ public class OptionsGui implements Listener {
                 if (coinManager.hasEnoughCoins(player, price)) {
                     coinManager.withdrawPlayer(player, price);
                     ggReplaceManager.addBoughtOption(player, optionStr, data.mode().isGG);
-                    player.sendMessage(Component.text("You have purchased the option: " + optionStr));
+                    String colored = ChatColor.translateAlternateColorCodes('&', optionStr);
+                    player.sendMessage(Component.text("You have purchased the option: " + colored));
+                    if (event.getClick() == ClickType.RIGHT){
+                        if(ggReplaceManager.updateFavorites(player, optionStr, data.mode().isGG)){
+                            player.sendMessage("Added " + colored + "§f to favorites!");
+                        }
+                    }
                     open(player, data.mode(), data.page());
                     return;
                 } else {
@@ -225,12 +231,13 @@ public class OptionsGui implements Listener {
             }
 
             if (event.getClick() == ClickType.RIGHT){
-                String option = clickedItem.getItemMeta().getDisplayName();
+                String option = clickedItem.getItemMeta().getPersistentDataContainer().get(rawOptionKey, PersistentDataType.STRING);
                 if (option == null) return;
+                String coloredOption = ChatColor.translateAlternateColorCodes('&', option);
                 if(ggReplaceManager.updateFavorites(player, option, data.mode().isGG)){
-                    player.sendMessage("Added " + option + "§f to favorites!");
+                    player.sendMessage("Added " + coloredOption + "§f to favorites!");
                 } else {
-                    player.sendMessage("Removed " + option + "§f from favorites!");
+                    player.sendMessage("Removed " + coloredOption + "§f from favorites!");
                 }
                 open(player, data.mode(), data.page());
                 return;
@@ -254,7 +261,9 @@ public class OptionsGui implements Listener {
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent event) {
         Player player = (Player) event.getPlayer();
-        playerOptions.remove(player.getUniqueId());
+        if (playerOptions.containsKey(player.getUniqueId()) && event.getInventory().equals(playerOptions.get(player.getUniqueId()).gui())) {
+            playerOptions.remove(player.getUniqueId());
+        }
     }
 
     private ItemStack createOptionItem(String name, Material material, Player player, OptionGuiMode mode) {
@@ -281,7 +290,7 @@ public class OptionsGui implements Listener {
             }
 
             if (favoriteOptions.isEmpty()) {
-                if (strippedSelectedOption.equals(ChatColor.stripColor(name))) {
+                if (strippedSelectedOption != null && strippedSelectedOption.equals(ChatColor.stripColor(name))) {
                     lore.add("§a§lSelected");
                     meta.addEnchant(Enchantment.DURABILITY, 1, true);
                     meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);

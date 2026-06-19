@@ -140,7 +140,7 @@ public class MenuGui implements Listener {
         */
         Inventory inventory = Bukkit.createInventory(null, 36, "CustomGG - Main Menu");
         inventory.setItem(2, ggOptions);
-        inventory.setItem(19, bgOptions);
+        inventory.setItem(29, bgOptions);
         if (player.hasPermission("customgg.ownmsg")) {
             inventory.setItem(10, ownGG);
             inventory.setItem(19, ownBG);

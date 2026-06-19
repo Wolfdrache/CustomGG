@@ -45,7 +45,7 @@ public final class CustomGgBg extends JavaPlugin {
         saveDefaultConfig();
         saveResource("ggOptions.yml", false);
         saveResource("specialOptions.yml", false);
-        saveResource("bought.yml", false);
+        saveResource("boughtOptions.yml", false);
 
         this.fileManager = new FileManager(this);
         this.coinManager = new CoinManager(economy);
