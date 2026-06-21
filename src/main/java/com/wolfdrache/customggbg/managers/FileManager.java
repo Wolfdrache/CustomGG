@@ -100,6 +100,7 @@ public class FileManager {
     }
 
     public PlayerReplaceModel getPlayerReplaces(Player player){
+        if (player == null) return new PlayerReplaceModel(null, null, List.of(), List.of(), List.of(), List.of());
         YamlConfiguration config = YamlConfiguration.loadConfiguration(boughtOptionsFile);
         UUID playerId = player.getUniqueId();
         List<String> boughtGgs = config.getStringList(playerId + ".bought.ggs");
@@ -136,12 +137,12 @@ public class FileManager {
             if (isGG){
                 model.boughtGgs.remove(optionStr);
                 model.favoriteGgs.remove(optionStr);
-                if (model.ggReplace.equals(optionStr))
+                if (model.ggReplace != null && model.ggReplace.equals(optionStr))
                     model.ggReplace = null;
             } else {
                 model.boughtBgs.remove(optionStr);
                 model.favoriteBgs.remove(optionStr);
-                if (model.bgReplace.equals(optionStr))
+                if (model.bgReplace != null && model.bgReplace.equals(optionStr))
                     model.bgReplace = null;
             }
             saveBoughtFile(player, model);
@@ -162,7 +163,7 @@ public class FileManager {
                     model.favoriteGgs.remove(originalStr);
                     model.favoriteGgs.add(newStr);
                 }
-                if (model.ggReplace.equals(originalStr)){
+                if (model.ggReplace != null && model.ggReplace.equals(originalStr)){
                     model.ggReplace = newStr;
                 }
             } else {
@@ -174,7 +175,7 @@ public class FileManager {
                     model.favoriteBgs.remove(originalStr);
                     model.favoriteBgs.add(newStr);
                 }
-                if (model.bgReplace.equals(originalStr)){
+                if (model.bgReplace != null && model.bgReplace.equals(originalStr)){
                     model.bgReplace = newStr;
                 }
             }

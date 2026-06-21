@@ -25,7 +25,11 @@ public class PlayerReplaceModel {
         if (!favorites.isEmpty()) {
             return randomFromList(favorites);
         }
-        return isGg ? ggReplace : bgReplace;
+        String returnStr = isGg ? ggReplace : bgReplace;
+        if (returnStr == null){
+            return isGg ? "&a&lGG" : "&c&lBG";
+        }
+        return returnStr;
     }
 
     private String randomFromList(List<String> list) {

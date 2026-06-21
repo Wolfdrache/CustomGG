@@ -75,12 +75,12 @@ public class GgReplaceManager {
             if (originalModel.isGg){
                 model.boughtGgs.remove(originalModel.text);
                 model.favoriteGgs.remove(originalModel.text);
-                if (model.ggReplace.equals(originalModel.text))
+                if (model.ggReplace != null && model.ggReplace.equals(originalModel.text))
                     model.ggReplace = null;
             } else{
                 model.boughtBgs.remove(originalModel.text);
                 model.favoriteBgs.remove(originalModel.text);
-                if (model.bgReplace.equals(originalModel.text))
+                if (model.bgReplace != null && model.bgReplace.equals(originalModel.text))
                     model.bgReplace = null;
             }
         }
@@ -99,7 +99,7 @@ public class GgReplaceManager {
                     model.favoriteGgs.remove(original.text);
                     model.favoriteGgs.add(edited.text);
                 }
-                if (model.ggReplace.equals(original.text)){
+                if (model.ggReplace != null && model.ggReplace.equals(original.text)){
                     model.ggReplace = edited.text;
                 }
             } else {
@@ -111,7 +111,7 @@ public class GgReplaceManager {
                     model.favoriteBgs.remove(original.text);
                     model.favoriteBgs.add(edited.text);
                 }
-                if (model.bgReplace.equals(original.text)){
+                if (model.bgReplace != null && model.bgReplace.equals(original.text)){
                     model.bgReplace = edited.text;
                 }
             }
