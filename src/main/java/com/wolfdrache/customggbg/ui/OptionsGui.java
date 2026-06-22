@@ -295,12 +295,10 @@ public class OptionsGui implements Listener {
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
 
-            if (strippedSelectedOption == null || strippedSelectedOption.isBlank()){
-                if (strippedFavoriteOptions.contains(ChatColor.stripColor(name))) {
-                    lore.add("§a§lFavorit");
-                    meta.addEnchant(Enchantment.DURABILITY, 1, true);
-                    meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-                }
+            if (strippedFavoriteOptions.contains(ChatColor.stripColor(name))) {
+                lore.add("§a§lFavorit");
+                meta.addEnchant(Enchantment.DURABILITY, 1, true);
+                meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
             meta.setLore(lore);
             meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', name));
