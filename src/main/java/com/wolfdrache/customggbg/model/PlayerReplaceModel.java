@@ -21,15 +21,16 @@ public class PlayerReplaceModel {
     }
 
     public String getReplace(boolean isGg) {
-        List<String> favorites = isGg ? favoriteGgs : favoriteBgs;
-        if (!favorites.isEmpty()) {
-            return randomFromList(favorites);
+        String replace = isGg ? ggReplace : bgReplace;
+        if (replace == null || replace.isBlank()){
+            List<String> favorites = isGg ? favoriteGgs : favoriteBgs;
+            if (favorites != null && !favorites.isEmpty()){
+                replace = randomFromList(favorites);
+            } else {
+                replace = isGg ? "§a§lGG" : "§c§lBG";
+            }
         }
-        String returnStr = isGg ? ggReplace : bgReplace;
-        if (returnStr == null){
-            return isGg ? "&a&lGG" : "&c&lBG";
-        }
-        return returnStr;
+        return replace;
     }
 
     private String randomFromList(List<String> list) {
