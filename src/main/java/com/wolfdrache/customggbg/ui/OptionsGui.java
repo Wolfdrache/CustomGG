@@ -107,8 +107,11 @@ public class OptionsGui implements Listener {
     public void open(Player player, OptionGuiMode mode, int page) {
         loadOptionsFromFile();
         boolean specialPermission = player.hasPermission("customggbg.specialoptions");
+        List<String> favorites = ggReplaceManager.getFavorites(player, mode.isGG);
         List<String> options = new ArrayList<>(mode.isGG ? ggOptions : bgOptions);
         if (specialPermission) options.addAll(getCurrentSpecialOptions(mode));
+        favorites.removeAll(options);
+        options.addAll(favorites);
 
         Inventory gui;
         if(options.size() <= maxSize) {
@@ -134,15 +137,23 @@ public class OptionsGui implements Listener {
 
     private Inventory createAndFillInventory(OptionGuiMode mode, int size, List<String> options, Player player, TextComponent title) {
         Inventory gui = Bukkit.createInventory(null, size, title);
-        boolean hasSpecialPermission = player.hasPermission("customggbg.specialoptions");
         for (int i = 0; i < options.size(); i++) {
-            Material material = Material.PAPER;
-            if (hasSpecialPermission && isOptionSpecial(mode, options.get(i))) material = Material.NAME_TAG;
+            Material material = getMaterial(options.get(i), mode.isGG, player);
 
             gui.setItem(i, createOptionItem(options.get(i), material, player, mode));
         }
 
         return gui;
+    }
+
+    private Material getMaterial(String option, boolean isGG, Player player){
+        List<String> normalOptions = isGG ? ggOptions : bgOptions;
+        List<String> specialOptions = isGG ? specialGgOptions : specialBgOptions;
+
+        boolean hasSpecialPermission = player.hasPermission("customggbg.specialoptions");
+        if (normalOptions.contains(option)) return Material.PAPER;
+        else if (specialOptions.contains(option) && hasSpecialPermission) return Material.NAME_TAG;
+        else return Material.EMERALD;
     }
 
     private TextComponent buildInventoryTitle(OptionGuiMode mode) {

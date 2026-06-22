@@ -32,13 +32,26 @@ public class OwnMessageGui implements Listener {
     private final Map<UUID, OwnMsgGuiData> pendingGuiData = new HashMap<>();
     private final Set<UUID> colorButtonReopen = new HashSet<>();
 
+    private final ItemStack setFavoriteItemButton;
+
     public OwnMessageGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin, FileManager fileManager) {
         this.ggReplaceManager = ggReplaceManager;
         this.plugin = plugin;
         this.protocolManager = ProtocolLibrary.getProtocolManager();
         this.fileManager = fileManager;
+        this.setFavoriteItemButton = createFavoriteButton();
 
         registerPacketListener();
+    }
+
+    private ItemStack createFavoriteButton() {
+        ItemStack favItem = new ItemStack(Material.EMERALD);
+        ItemMeta favMeta = favItem.getItemMeta();
+        if (favMeta != null){
+            favMeta.setDisplayName("§6Als Favorite setzen");
+            favItem.setItemMeta(favMeta);
+        }
+        return favItem;
     }
 
     public void setEditGui(EditGui editGui) {
@@ -55,6 +68,9 @@ public class OwnMessageGui implements Listener {
     }
 
     private void buildGui(Player player, String initialText, OwnMsgGuiMode mode) {
+        if (mode == OwnMsgGuiMode.GG || mode == OwnMsgGuiMode.BG){
+            player.getInventory().setItem(35, null);
+        }
         new AnvilGUI.Builder()
                 .onClick((slot, snapshot) -> {
 
@@ -169,6 +185,15 @@ public class OwnMessageGui implements Listener {
 
         ItemStack item = event.getCurrentItem();
         if (item == null || !item.hasItemMeta()) return;
+
+        if (item.equals(setFavoriteItemButton)){
+            String currentText = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("&a&lGG", OwnMsgGuiMode.GG, new ItemStack[0])).text;
+            ggReplaceManager.updateFavorites(player, currentText, pendingGuiData.get(id).mode.isGG);
+            String colored = ChatColor.translateAlternateColorCodes('&', currentText);
+            player.sendMessage(colored + "§f wurde zu deinen " + (pendingGuiData.get(id).mode.isGG ? "GG" : "BG") + "Favoriten hinzugefügt");
+            player.closeInventory();
+            return;
+        }
 
         if (!ColorButtonManager.colorBlockMaterials.contains(item.getType())) return;
 
