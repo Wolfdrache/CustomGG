@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PlayerReplaceModel {
+    public String playerName;
     public String ggReplace;
     public String bgReplace;
     public List<String> favoriteGgs = new ArrayList<>();
@@ -11,7 +12,8 @@ public class PlayerReplaceModel {
     public List<String> boughtGgs = new ArrayList<>();
     public List<String> boughtBgs = new ArrayList<>();
 
-    public PlayerReplaceModel(String gg, String bg, List<String> favoriteGgs, List<String> favoriteBgs, List<String> boughtGgs, List<String> boughtBgs){
+    public PlayerReplaceModel(String playerName, String gg, String bg, List<String> favoriteGgs, List<String> favoriteBgs, List<String> boughtGgs, List<String> boughtBgs){
+        this.playerName = playerName;
         this.ggReplace = gg;
         this.bgReplace = bg;
         this.favoriteGgs = favoriteGgs;

@@ -19,11 +19,13 @@ public class GgReplaceManager {
     }
 
     public void fetchReplaces(Player player){
-        playerReplaceModels.put(player, fileManager.getPlayerReplaces(player));
+        PlayerReplaceModel model = fileManager.getPlayerReplaces(player.getUniqueId());
+        model.playerName = player.getName();
+        playerReplaceModels.put(player, model);
     }
 
     public boolean setReplace(Player player, String replaceText, boolean isGg) {
-        PlayerReplaceModel model = playerReplaceModels.computeIfAbsent(player, k -> fileManager.getPlayerReplaces(player));
+        PlayerReplaceModel model = playerReplaceModels.computeIfAbsent(player, k -> fileManager.getPlayerReplaces(player.getUniqueId()));
         if (isGg){
             if (model.ggReplace != null && model.ggReplace.equals(replaceText)){
                 model.ggReplace = null;
@@ -50,7 +52,7 @@ public class GgReplaceManager {
     }
 
     public boolean updateFavorites(Player player, String option, boolean isGg) {
-        PlayerReplaceModel model = playerReplaceModels.computeIfAbsent(player, k -> fileManager.getPlayerReplaces(player));
+        PlayerReplaceModel model = playerReplaceModels.computeIfAbsent(player, k -> fileManager.getPlayerReplaces(player.getUniqueId()));
         return model.updateFavorites(option, isGg);
     }
 
@@ -127,12 +129,12 @@ public class GgReplaceManager {
         } else {
             model.boughtBgs.add(optionStr);
         }
-        fileManager.saveBoughtFile(player, model);
+        fileManager.saveBoughtFile(player.getUniqueId(), model);
     }
 
     public void leavePlayer(Player player) {
         PlayerReplaceModel model = playerReplaceModels.get(player);
-        fileManager.saveBoughtFile(player, model);
+        fileManager.saveBoughtFile(player.getUniqueId(), model);
         playerReplaceModels.remove(player);
     }
 }
