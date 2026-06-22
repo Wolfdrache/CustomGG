@@ -197,16 +197,16 @@ public class MenuGui implements Listener {
             optionsGui.open(player, OptionGuiMode.EditBG, 1);
         } else if (clickedItem.isSimilar(addNewGGOption)) {
             event.setCancelled(true);
-            ownMessagesGui.open(player, "Add New GG Option", OwnMsgGuiMode.AddGG);
+            ownMessagesGui.open(player, "Neue GG Option", OwnMsgGuiMode.AddGG);
         } else if (clickedItem.isSimilar(addNewBGOption)) {
             event.setCancelled(true);
-            ownMessagesGui.open(player, "Add New BG Option", OwnMsgGuiMode.AddBG);
+            ownMessagesGui.open(player, "Neue BG Option", OwnMsgGuiMode.AddBG);
         } else if (clickedItem.isSimilar(addNewSpecialGGOption)) {
             event.setCancelled(true);
-            ownMessagesGui.open(player, "Add New Special GG Option", OwnMsgGuiMode.AddSpecialGG);
+            ownMessagesGui.open(player, "Neue SpecialGG Option", OwnMsgGuiMode.AddSpecialGG);
         } else if (clickedItem.isSimilar(addNewSpecialBGOption)) {
             event.setCancelled(true);
-            ownMessagesGui.open(player, "Add New Special BG Option", OwnMsgGuiMode.AddSpecialBG);
+            ownMessagesGui.open(player, "Neue SpecialBG Option", OwnMsgGuiMode.AddSpecialBG);
         }
     }
 
