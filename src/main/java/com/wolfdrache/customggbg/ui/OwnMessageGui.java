@@ -67,9 +67,9 @@ public class OwnMessageGui implements Listener {
 
                     if (mode.isAdd) {
                         if(fileManager.addOption(new ReplaceTextModel(text, mode.isGG, mode.isSpecial))) {
-                            player.sendMessage("Added new option: " + colored + "$f to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
+                            player.sendMessage(colored + "$f Als neue Option für " + (mode.isSpecial ? "Special " : "") + (mode.isGG ? "GG" : "BG") + " hinzugefügt.");
                         } else {
-                            player.sendMessage("Failed to add new option: " + colored + "$f to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
+                            player.sendMessage(colored + "$f konnte nicht als neue Option für " + (mode.isSpecial ? "Special" : "") + (mode.isGG ? "GG" : "BG") + " hinzugefügt werden.");
                         }
 
                     } else if (mode.isEdit){
@@ -77,7 +77,7 @@ public class OwnMessageGui implements Listener {
                         editGui.open(player, new ReplaceTextModel(text, mode.isGG, mode.isSpecial));
                     } else {
                         ggReplaceManager.setReplace(player, colored, mode.isGG);
-                        player.sendMessage("Set " + (mode.isGG ? "GG" : "BG") + " to: " + colored);
+                        player.sendMessage("Dein " + (mode.isGG ? "GG" : "BG") + " wurde gesetzt auf: " + colored);
                     }
 
                     restoreInventory(player);
@@ -87,7 +87,7 @@ public class OwnMessageGui implements Listener {
                 })
                 .itemOutput(createOutputItem(initialText))
                 .text(initialText)
-                .title("Enter your " + (mode.isGG ? "GG" : "BG") + " text")
+                .title("Gib dein " + (mode.isGG ? "GG" : "BG") + " Text ein")
                 .plugin(plugin)
                 .onClose(state -> {
                     UUID playerId = state.getPlayer().getUniqueId();

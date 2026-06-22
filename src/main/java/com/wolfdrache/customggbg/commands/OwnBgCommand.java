@@ -29,7 +29,7 @@ public class OwnBgCommand implements TabExecutor {
         }
 
         if (!player.hasPermission("customggbg.ownggbg")) {
-        player.sendMessage(ChatColor.RED + "You don't have permission to use this command.");
+        player.sendMessage(ChatColor.RED + "Du hast keine Berechtigung diesen Command zu nutzen.");
         return true;
     }
 
@@ -40,7 +40,7 @@ public class OwnBgCommand implements TabExecutor {
 
         String message = String.join(" ", args);
         ggReplaceManager.setReplace(player, message, false);
-        player.sendMessage(ChatColor.translateAlternateColorCodes('&', "Your custom BG message has been set to: " + message));
+        player.sendMessage(ChatColor.translateAlternateColorCodes('&', "Deine BG Nachricht wurde gesetzt auf: " + message));
         return true;
     }
 

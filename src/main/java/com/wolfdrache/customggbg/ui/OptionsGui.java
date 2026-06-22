@@ -37,8 +37,8 @@ public class OptionsGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
     private final Map<UUID, OptionGuiData> playerOptions = new HashMap<>();
     private final int maxSize = 54;
-    private final TextComponent ggOptionsTitle = Component.text(ChatColor.translateAlternateColorCodes('&', "&2&lGG Options"));
-    private final TextComponent bgOptionsTitle = Component.text(ChatColor.translateAlternateColorCodes('&', "&4&lBG Options"));
+    private final TextComponent ggOptionsTitle = Component.text(ChatColor.translateAlternateColorCodes('&', "&2&lGG Optionen"));
+    private final TextComponent bgOptionsTitle = Component.text(ChatColor.translateAlternateColorCodes('&', "&4&lBG Optionen"));
 
     private final List<String> defaultGgOptions = List.of(
             "&2&lGGs",
@@ -122,10 +122,10 @@ public class OptionsGui implements Listener {
 
             gui = createAndFillInventory(mode, size, options, player, buildInventoryTitle(mode, page));
             if (page > 1) {
-                gui.setItem(size - 9, createOptionItem("&a&lPrevious Page", Material.ARROW, player, mode));
+                gui.setItem(size - 9, createOptionItem("&a&lVorherige Seite", Material.ARROW, player, mode));
             }
             if (page < maxPages) {
-                gui.setItem(size - 1, createOptionItem("&a&lNext Page", Material.ARROW, player, mode));
+                gui.setItem(size - 1, createOptionItem("&a&lNächste Seite", Material.ARROW, player, mode));
             }
         }
         playerOptions.put(player.getUniqueId(), new OptionGuiData(mode, page, gui));
@@ -216,16 +216,16 @@ public class OptionsGui implements Listener {
                     coinManager.withdrawPlayer(player, price);
                     ggReplaceManager.addBoughtOption(player, optionStr, data.mode().isGG);
                     String colored = ChatColor.translateAlternateColorCodes('&', optionStr);
-                    player.sendMessage(Component.text("You have purchased the option: " + colored));
+                    player.sendMessage(Component.text("Du hast die Option gekauft: " + colored));
                     if (event.getClick() == ClickType.RIGHT){
                         if(ggReplaceManager.updateFavorites(player, optionStr, data.mode().isGG)){
-                            player.sendMessage("Added " + colored + "§f to favorites!");
+                            player.sendMessage(colored + "§f wurde zu Favoriten hinzugefügt!");
                         }
                     }
                     open(player, data.mode(), data.page());
                     return;
                 } else {
-                    player.sendMessage(Component.text("You don't have enough coins to purchase this option."));
+                    player.sendMessage(Component.text("Du hast nicht genug Coins um diese Option zu kaufen."));
                     return;
                 }
             }
@@ -235,9 +235,9 @@ public class OptionsGui implements Listener {
                 if (option == null) return;
                 String coloredOption = ChatColor.translateAlternateColorCodes('&', option);
                 if(ggReplaceManager.updateFavorites(player, option, data.mode().isGG)){
-                    player.sendMessage("Added " + coloredOption + "§f to favorites!");
+                    player.sendMessage(coloredOption + "§f wurde zu Favoriten hinzugefügt!");
                 } else {
-                    player.sendMessage("Removed " + coloredOption + "§f from favorites!");
+                    player.sendMessage(coloredOption + "§f wurde von Favoriten entfernt!");
                 }
                 open(player, data.mode(), data.page());
                 return;
@@ -246,13 +246,13 @@ public class OptionsGui implements Listener {
             Component option = clickedItem.getItemMeta().displayName();
             if (ggReplaceManager.setReplace(player, LegacyComponentSerializer.legacyAmpersand().serialize(option), data.mode().isGG)){
                 player.sendMessage(
-                    Component.text("Your '")
+                    Component.text("Deine '")
                         .append(Component.text((data.mode().isGG ? "gg" : "bg")))
-                        .append(Component.text("' message is now "))
+                        .append(Component.text("' Nachricht ist jetzt "))
                         .append(option)
                 );
             } else {
-                player.sendMessage("Your " + (data.mode().isGG ? "gg" : "bg") + "has reseted");
+                player.sendMessage("Dein " + (data.mode().isGG ? "gg" : "bg") + " wurde zurückgesetzt");
             }
             player.closeInventory();
         }
@@ -278,27 +278,27 @@ public class OptionsGui implements Listener {
 
             List<String> boughtOptions = ggReplaceManager.getBoughtOptions(player, mode.isGG);
             if (boughtOptions.contains(name) || player.hasPermission("customggbg.alloptions")) {
-                lore.add("§a§lPurchased");
+                lore.add("§a§lGekauft");
             } else {
                 int price = fileManager.getOptionPrice(isOptionSpecial(mode, name));
-                lore.add("§cPrice: " + price + " Coins");
+                lore.add("§cPris: " + price + " Coins");
                 if (coinManager.hasEnoughCoins(player, price)) {
-                    lore.add("§7Click to purchase");
+                    lore.add("§7Clicke zum kaufen");
                 } else {
-                    lore.add("§cYou don't have enough coins");
+                    lore.add("§cDu hast nicht genug coins");
                 }
             }
 
             if (favoriteOptions.isEmpty()) {
                 if (strippedSelectedOption != null && strippedSelectedOption.equals(ChatColor.stripColor(name))) {
-                    lore.add("§a§lSelected");
+                    lore.add("§a§lAusgewählt");
                     meta.addEnchant(Enchantment.DURABILITY, 1, true);
                     meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
                 }
             }
 
             if (strippedFavoriteOptions.contains(ChatColor.stripColor(name))) {
-                lore.add("§a§lFavorite");
+                lore.add("§a§lFavorit");
                 meta.addEnchant(Enchantment.DURABILITY, 1, true);
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }

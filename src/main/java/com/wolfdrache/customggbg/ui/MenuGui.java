@@ -40,7 +40,7 @@ public class MenuGui implements Listener {
         ItemStack ggItem = new ItemStack(Material.LIME_CONCRETE);
         var ggMeta = ggItem.getItemMeta();
         if (ggMeta != null) {
-            ggMeta.displayName(Component.text("§a§lGG Options"));
+            ggMeta.displayName(Component.text("§a§lGG Optionen"));
             ggItem.setItemMeta(ggMeta);
         }
         ggOptions = ggItem;
@@ -48,7 +48,7 @@ public class MenuGui implements Listener {
         ItemStack bgItem = new ItemStack(Material.RED_CONCRETE);
         var bgMeta = bgItem.getItemMeta();
         if (bgMeta != null) {
-            bgMeta.displayName(Component.text("§c§lBG Options"));
+            bgMeta.displayName(Component.text("§c§lBG Optionen"));
             bgItem.setItemMeta(bgMeta);
         }
         bgOptions = bgItem;
@@ -56,7 +56,7 @@ public class MenuGui implements Listener {
         ItemStack ownGGItem = new ItemStack(Material.GREEN_CONCRETE);
         var ownGGMeta = ownGGItem.getItemMeta();
         if (ownGGMeta != null) {
-            ownGGMeta.displayName(Component.text("§2§lOwn GG"));
+            ownGGMeta.displayName(Component.text("§2§lEigenes GG"));
             ownGGItem.setItemMeta(ownGGMeta);
         }
         ownGG = ownGGItem;
@@ -64,7 +64,7 @@ public class MenuGui implements Listener {
         ItemStack ownBGItem = new ItemStack(Material.ORANGE_CONCRETE);
         var ownBGMeta = ownBGItem.getItemMeta();
         if (ownBGMeta != null) {
-            ownBGMeta.displayName(Component.text("§6§lOwn BG"));
+            ownBGMeta.displayName(Component.text("§6§lEigenes BG"));
             ownBGItem.setItemMeta(ownBGMeta);
         }
         ownBG = ownBGItem;
@@ -72,7 +72,7 @@ public class MenuGui implements Listener {
         ItemStack editGGItem = new ItemStack(Material.CRAFTING_TABLE);
         var editGGMeta = editGGItem.getItemMeta();
         if (editGGMeta != null) {
-            editGGMeta.displayName(Component.text("§a§lEdit GG"));
+            editGGMeta.displayName(Component.text("§a§lBearbeite GGs"));
             editGGItem.setItemMeta(editGGMeta);
         }
         editGG = editGGItem;
@@ -80,7 +80,7 @@ public class MenuGui implements Listener {
         ItemStack editBGItem = new ItemStack(Material.SMITHING_TABLE);
         var editBGMeta = editBGItem.getItemMeta();
         if (editBGMeta != null) {
-            editBGMeta.displayName(Component.text("§4§lEdit BG"));
+            editBGMeta.displayName(Component.text("§4§lBearbeite BGs"));
             editBGItem.setItemMeta(editBGMeta);
         }
         editBG = editBGItem;
@@ -88,7 +88,7 @@ public class MenuGui implements Listener {
         ItemStack addNewGGItem = new ItemStack(Material.LIME_DYE);
         var addNewGGMeta = addNewGGItem.getItemMeta();
         if (addNewGGMeta != null) {
-            addNewGGMeta.displayName(Component.text("§a§lAdd New GG Option"));
+            addNewGGMeta.displayName(Component.text("§a§lNeue GG Option"));
             addNewGGItem.setItemMeta(addNewGGMeta);
         }
         addNewGGOption = addNewGGItem;
@@ -96,7 +96,7 @@ public class MenuGui implements Listener {
         ItemStack addNewBGItem = new ItemStack(Material.RED_DYE);
         var addNewBGMeta = addNewBGItem.getItemMeta();
         if (addNewBGMeta != null) {
-            addNewBGMeta.displayName(Component.text("§c§lAdd New BG Option"));
+            addNewBGMeta.displayName(Component.text("§c§lNeue BG Option"));
             addNewBGItem.setItemMeta(addNewBGMeta);
         }
         addNewBGOption = addNewBGItem;
@@ -104,7 +104,7 @@ public class MenuGui implements Listener {
         ItemStack addNewSpecialGGItem = new ItemStack(Material.GREEN_DYE);
         var addNewSpecialGGMeta = addNewSpecialGGItem.getItemMeta();
         if (addNewSpecialGGMeta != null) {
-            addNewSpecialGGMeta.displayName(Component.text("§2§lAdd New Special GG Option"));
+            addNewSpecialGGMeta.displayName(Component.text("§2§lNeue SpecialGG Option"));
             addNewSpecialGGItem.setItemMeta(addNewSpecialGGMeta);
         }
         addNewSpecialGGOption = addNewSpecialGGItem;
@@ -112,7 +112,7 @@ public class MenuGui implements Listener {
         ItemStack addNewSpecialBGItem = new ItemStack(Material.ORANGE_DYE);
         var addNewSpecialBGMeta = addNewSpecialBGItem.getItemMeta();
         if (addNewSpecialBGMeta != null) {
-            addNewSpecialBGMeta.displayName(Component.text("§6§lAdd New Special BG Option"));
+            addNewSpecialBGMeta.displayName(Component.text("§6§lNeue SpecialBG Option"));
             addNewSpecialBGItem.setItemMeta(addNewSpecialBGMeta);
         }
         addNewSpecialBGOption = addNewSpecialBGItem;
@@ -120,7 +120,7 @@ public class MenuGui implements Listener {
         ItemStack noPermissionItem = new ItemStack(Material.BARRIER);
         var noPermissionMeta = noPermissionItem.getItemMeta();
         if (noPermissionMeta != null) {
-            noPermissionMeta.displayName(Component.text("§c§lNo Permission"));
+            noPermissionMeta.displayName(Component.text("§c§lKeine Berechtigung"));
             noPermissionItem.setItemMeta(noPermissionMeta);
         }
         noPermission = noPermissionItem;

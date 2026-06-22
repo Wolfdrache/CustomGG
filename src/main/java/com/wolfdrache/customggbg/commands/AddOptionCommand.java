@@ -37,23 +37,23 @@ public class AddOptionCommand implements TabExecutor {
             return true;
         }
         if (!sender.hasPermission("customggbg.addoption")) {
-            sender.sendMessage("You don't have permission to use this command.");
+            sender.sendMessage("Du hast keine Berechtigung diesen Command zu nutzen.");
             return true;
         }
         if (args.length == 0) {
-            sender.sendMessage("Usage: /addoption [option] [message]");
-            sender.sendMessage("Options: gg, bg, specialgg, specialbg");
+            sender.sendMessage("Nutzung: /addoption [option] [Nachricht]");
+            sender.sendMessage("Optionen: gg, bg, specialgg, specialbg");
             return true;
         }
         String option = args[0].toLowerCase();
         
         if (!validModes.containsKey(option)) {
-            sender.sendMessage("Invalid option. Valid options are: gg, bg, specialgg, specialbg");
+            sender.sendMessage("Ungültige Option. Gültige Optionen sind: gg, bg, specialgg, specialbg");
             return true;
         }
 
         if (args.length == 1) {
-            ownMessageGui.open((Player) sender, "add " + option, validModes.get(option));
+            ownMessageGui.open((Player) sender, "neues " + option, validModes.get(option));
             return true;
         }
 
@@ -63,9 +63,9 @@ public class AddOptionCommand implements TabExecutor {
         boolean isSpecial = option.contains("special");
         String coloredMessage = ChatColor.translateAlternateColorCodes('&', message);
         if(fileManager.addOption(new ReplaceTextModel(message, isGg, isSpecial))) {
-            sender.sendMessage("Option '" + option + "' with message '" + coloredMessage + "§f' has been added.");
+            sender.sendMessage("Neues '" + option + "' mit der Nachricht '" + coloredMessage + "§f' wurde hinzugefügt.");
         } else {
-            sender.sendMessage("Failed to add option '" + option + "' with message '" + coloredMessage + "§f'.");
+            sender.sendMessage(coloredMessage + "§f konnte nicht als neues " + option + " hinzugefügt werden.");
         }
         return true;
     }
