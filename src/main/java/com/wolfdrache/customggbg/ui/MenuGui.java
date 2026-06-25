@@ -121,7 +121,7 @@ public class MenuGui implements Listener {
         }
         addNewSpecialBGOption = addNewSpecialBGItem;
 
-        ItemStack fillerItemStack = new ItemStack(Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+        ItemStack fillerItemStack = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
         var fillerItemMeta = fillerItemStack.getItemMeta();
         if (fillerItemMeta != null){
             fillerItemMeta.displayName(Component.text(" "));
@@ -275,27 +275,27 @@ public class MenuGui implements Listener {
                 break;
             case Edit:
                 /*
-                [00] [01] [GG] [03] [04] [05] [EG] [07] [08]
-                [09] [10] [11] [12] [13] [14] [15] [16] [17]
-                [18] [19] [20] [21] [22] [23] [24] [25] [26]
-                [27] [28] [BG] [30] [31] [32] [EB] [34] [35]
+                [00] [01] [02] [03] [04] [05] [06] [07] [08]
+                [09] [10] [GG] [12] [13] [14] [EG] [16] [17]
+                [18] [19] [BG] [21] [22] [23] [EB] [25] [26]
+                [27] [28] [29] [30] [31] [32] [33] [34] [35]
                 */
-                inventory.setItem(2, ggOptions);
-                inventory.setItem(6, editGG);
-                inventory.setItem(29, bgOptions);
-                inventory.setItem(33, editBG);
+                inventory.setItem(11, ggOptions);
+                inventory.setItem(15, editGG);
+                inventory.setItem(20, bgOptions);
+                inventory.setItem(24, editBG);
                 break;
             case Own:
                 /*
-                [00] [01] [GG] [03] [04] [05] [OG] [07] [08]
-                [09] [10] [11] [12] [13] [14] [15] [16] [17]
-                [18] [19] [20] [21] [22] [23] [24] [25] [26]
-                [27] [28] [BG] [30] [31] [32] [OB] [34] [35]
+                [00] [01] [02] [03] [04] [05] [06] [07] [08]
+                [09] [10] [GG] [12] [13] [14] [OG] [16] [17]
+                [18] [19] [BG] [21] [22] [23] [OB] [25] [26]
+                [27] [28] [29] [30] [31] [32] [33] [34] [35]
                 */
-                inventory.setItem(2, ggOptions);
-                inventory.setItem(6, ownGG);
-                inventory.setItem(29, bgOptions);
-                inventory.setItem(33, ownBG);
+                inventory.setItem(11, ggOptions);
+                inventory.setItem(15, ownGG);
+                inventory.setItem(20, bgOptions);
+                inventory.setItem(24, ownBG);
                 break;
             case Add:
                 /*
