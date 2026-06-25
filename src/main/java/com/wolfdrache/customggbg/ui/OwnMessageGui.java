@@ -187,10 +187,12 @@ public class OwnMessageGui implements Listener {
         if (item == null || !item.hasItemMeta()) return;
 
         if (item.equals(setFavoriteItemButton)){
-            String currentText = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("&a&lGG", OwnMsgGuiMode.GG, new ItemStack[0])).text;
-            ggReplaceManager.updateFavorites(player, currentText, pendingGuiData.get(id).mode.isGG);
+            OwnMsgGuiData data = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("&a&lGG", OwnMsgGuiMode.GG, new ItemStack[0]));
+            String currentText = data.text;
+            ggReplaceManager.updateFavorites(player, currentText, data.mode.isGG);
             String colored = ChatColor.translateAlternateColorCodes('&', currentText);
-            player.sendMessage(colored + "§f wurde zu deinen " + (pendingGuiData.get(id).mode.isGG ? "GG" : "BG") + "Favoriten hinzugefügt");
+            player.sendMessage(colored + "§f wurde zu deinen " + (data.mode.isGG ? "GG" : "BG") + "Favoriten hinzugefügt");
+            restoreInventory(player);
             player.closeInventory();
             return;
         }
