@@ -43,6 +43,17 @@ public class GgReplaceManager {
         }
     }
 
+    public String getSelectedReplace(Player player, boolean isGg) {
+        PlayerReplaceModel model = playerReplaceModels.get(player);
+        if (model != null) {
+            String replace = isGg ? model.ggReplace : model.bgReplace;
+            if (replace != null && !replace.isEmpty()) {
+                return replace;
+            }
+        }
+        return null;
+    }
+
     public String getReplace(Player player, boolean isGg) {
         PlayerReplaceModel model = playerReplaceModels.get(player);
         if (model != null) {

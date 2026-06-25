@@ -69,7 +69,7 @@ public class OwnMessageGui implements Listener {
 
     private void buildGui(Player player, String initialText, OwnMsgGuiMode mode) {
         if (mode == OwnMsgGuiMode.GG || mode == OwnMsgGuiMode.BG){
-            player.getInventory().setItem(35, null);
+            player.getInventory().setItem(35, setFavoriteItemButton);
         }
         new AnvilGUI.Builder()
                 .onClick((slot, snapshot) -> {

@@ -24,7 +24,7 @@ public class PlayerReplaceModel {
 
     public String getReplace(boolean isGg) {
         String replace = isGg ? ggReplace : bgReplace;
-        if (replace == null || replace.isBlank()){
+        if (replace == null || replace.isEmpty()){
             List<String> favorites = isGg ? favoriteGgs : favoriteBgs;
             if (favorites != null && !favorites.isEmpty()){
                 replace = randomFromList(favorites);

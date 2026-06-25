@@ -107,7 +107,7 @@ public class OptionsGui implements Listener {
     public void open(Player player, OptionGuiMode mode, int page) {
         loadOptionsFromFile();
         boolean specialPermission = player.hasPermission("customggbg.specialoptions");
-        List<String> favorites = ggReplaceManager.getFavorites(player, mode.isGG);
+        List<String> favorites = new ArrayList<>(ggReplaceManager.getFavorites(player, mode.isGG));
         List<String> options = new ArrayList<>(mode.isGG ? ggOptions : bgOptions);
         if (specialPermission) options.addAll(getCurrentSpecialOptions(mode));
         favorites.removeAll(options);
@@ -234,11 +234,10 @@ public class OptionsGui implements Listener {
                         }
                     }
                     open(player, data.mode(), data.page());
-                    return;
                 } else {
                     player.sendMessage(Component.text("Du hast nicht genug Coins um diese Option zu kaufen."));
-                    return;
                 }
+                return;
             }
 
             if (event.getClick() == ClickType.RIGHT){
@@ -294,7 +293,7 @@ public class OptionsGui implements Listener {
                 int price = fileManager.getOptionPrice(isOptionSpecial(mode, name));
                 lore.add("§cPris: " + price + " Coins");
                 if (coinManager.hasEnoughCoins(player, price)) {
-                    lore.add("§7Clicke zum kaufen");
+                    lore.add("§7Klicke zum kaufen");
                 } else {
                     lore.add("§cDu hast nicht genug coins");
                 }
