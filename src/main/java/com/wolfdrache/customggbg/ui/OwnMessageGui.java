@@ -83,9 +83,10 @@ public class OwnMessageGui implements Listener {
 
                     if (mode.isAdd) {
                         if(fileManager.addOption(new ReplaceTextModel(text, mode.isGG, mode.isSpecial))) {
-                            player.sendMessage(colored + "$f Als neue Option für " + (mode.isSpecial ? "Special " : "") + (mode.isGG ? "GG" : "BG") + " hinzugefügt.");
+                            player.sendMessage(colored + "§f Als neue Option für " + (mode.isSpecial ? "Special " : "") + (mode.isGG ? "GG" : "BG") + " hinzugefügt.");
+                            restoreInventory(player);
                         } else {
-                            player.sendMessage(colored + "$f konnte nicht als neue Option für " + (mode.isSpecial ? "Special" : "") + (mode.isGG ? "GG" : "BG") + " hinzugefügt werden.");
+                            player.sendMessage(colored + "§f konnte nicht als neue Option für " + (mode.isSpecial ? "Special" : "") + (mode.isGG ? "GG" : "BG") + " hinzugefügt werden.");
                         }
 
                     } else if (mode.isEdit){

@@ -155,37 +155,28 @@ public class MenuGui implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (!playerInventories.containsKey(player)) return;
         if (!event.getClickedInventory().equals(playerInventories.get(player))) return;
+        event.setCancelled(true);
         ItemStack clickedItem = event.getCurrentItem();
         if (clickedItem == null) return;
         if (clickedItem.isSimilar(ggOptions)){
-            event.setCancelled(true);
             optionsGui.open(player, OptionGuiMode.GG, 1);
         } else if (clickedItem.isSimilar(bgOptions)) {
-            event.setCancelled(true);
             optionsGui.open(player, OptionGuiMode.BG, 1);
         } else if (clickedItem.isSimilar(ownGG)) {
-            event.setCancelled(true);
             ownMessagesGui.open(player, "&a&lGG", OwnMsgGuiMode.GG);
         } else if (clickedItem.isSimilar(ownBG)) {
-            event.setCancelled(true);
             ownMessagesGui.open(player, "&c&lBG", OwnMsgGuiMode.BG);
         } else if (clickedItem.isSimilar(editGG)) {
-            event.setCancelled(true);
             optionsGui.open(player, OptionGuiMode.EditGG, 1);
         } else if (clickedItem.isSimilar(editBG)) {
-            event.setCancelled(true);
             optionsGui.open(player, OptionGuiMode.EditBG, 1);
         } else if (clickedItem.isSimilar(addNewGGOption)) {
-            event.setCancelled(true);
             ownMessagesGui.open(player, "Neue GG Option", OwnMsgGuiMode.AddGG);
         } else if (clickedItem.isSimilar(addNewBGOption)) {
-            event.setCancelled(true);
             ownMessagesGui.open(player, "Neue BG Option", OwnMsgGuiMode.AddBG);
         } else if (clickedItem.isSimilar(addNewSpecialGGOption)) {
-            event.setCancelled(true);
             ownMessagesGui.open(player, "Neue SpecialGG Option", OwnMsgGuiMode.AddSpecialGG);
         } else if (clickedItem.isSimilar(addNewSpecialBGOption)) {
-            event.setCancelled(true);
             ownMessagesGui.open(player, "Neue SpecialBG Option", OwnMsgGuiMode.AddSpecialBG);
         }
     }
