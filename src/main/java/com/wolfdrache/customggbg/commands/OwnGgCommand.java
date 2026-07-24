@@ -27,11 +27,7 @@ public class OwnGgCommand implements TabExecutor {
             sender.sendMessage("This command can only be used by players.");
             return true;
         }
-
-        if (!player.hasPermission("customggbg.ownggbg")) {
-            player.sendMessage(ChatColor.RED + "Du hast keine Berechtigung diesen Command zu nutzen.");
-            return true;
-        }
+        
         if (args.length == 0) {
             ownMessageGui.open(player, "&a&lGG", OwnMsgGuiMode.GG);
             return true;

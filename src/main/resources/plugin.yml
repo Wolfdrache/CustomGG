@@ -9,45 +9,61 @@ commands:
   owngg:
     description: Sets a custom text to replace the default "gg" message
     usage: /owngg [message]
-    permission: customggbg.ownggbg
+    permission: customggbg.ownggbgCmd
   ownbg:
     description: Sets a custom text to replace the default "bg" message
     usage: /ownbg [message]
-    permission: customggbg.ownggbg
-  addoption:
-    description: Adds a new gg/bg/specialGg/specialBg Option to config
-    usage: /addoption [option] [message]
-    permission: customggbg.addoption
+    permission: customggbg.ownggbgCmd
   gg:
     aliases: [bg]
     description: Opens a GUI to set custom gg/bg/specialGg/specialBg messages and edit existing gg/bg options (or specialGg/specialBg options if the player has permission)
     usage: /gg
-  renameoption:
-    description: Change the text of an gg/bg/specialGg/specialBg message per command (Spaces have to be replaced with "_")
-    usage: /renameoption <gg|bg|specialGg|specialGg> [oldMessage] [newMessage]
-    permission: customggbg.editoption
+  ggadmin:
+    description: Admin command with addoption, renameoption and editoption subcommands
+    usage: /ggadmin <addoption|renameoption|editoption> [...]
+    permission: customggbg.admin
 
 permissions:
   customggbg.ownggbg:
     description: Allows players to set their own custom gg and bg messages
-    default: op
+    default: false
+  
+  customggbg.ownggbgCmd:
+    description: Allows players to use the /owngg and /ownbg commands
+    default: false
+    children:
+      customggbg.ownggbg: true
 
   customggbg.specialoptions:
     description: Allows players to set special custom gg and bg messages that only they can see
-    default: op
+    default: false
   
   customggbg.allOptions:
     description: Allows players to use all options without buying them
     default: op
+    children:
+      customggbg.specialoptions: true
+      customggbg.ownggbg: true
 
   customggbg.addoption:
     description: Allows players to add new gg/bg/specialGg/specialBg options to the config
-    default: op
+    default: false
+    children:
+      customggbg.editoption: true
+      customggbg.admin: true
 
   customggbg.editoption:
     description: Allows players to edit existing gg/bg options in the config (or specialGg/specialBg options if the player has permission)
-    default: op
+    default: false
+    children:
+      customggbg.admin: true
   
   customggbg.deleteoption:
     description: Allows players to delete existing gg/bg options in the edit GUI (or specialGg/specialBg options if the player has permission)
-    default: op
+    default: false
+    children:
+      customggbg.editoption: true
+  
+  customggbg.admin:
+    description: Allows players to use the /ggadmin command with addoption, renameoption and editoption subcommands
+    default: false

@@ -1,10 +1,9 @@
 package com.wolfdrache.customggbg;
 
 import com.wolfdrache.customggbg.commands.CustomGgCommand;
+import com.wolfdrache.customggbg.commands.GgAdminCommand;
 import com.wolfdrache.customggbg.commands.OwnBgCommand;
 import com.wolfdrache.customggbg.commands.OwnGgCommand;
-import com.wolfdrache.customggbg.commands.RenameOptionCommand;
-import com.wolfdrache.customggbg.commands.AddOptionCommand;
 import com.wolfdrache.customggbg.listeners.ConnectionListener;
 import com.wolfdrache.customggbg.listeners.MsgListener;
 
@@ -67,8 +66,7 @@ public final class CustomGgBg extends JavaPlugin {
         registerCommandSafely("gg", new CustomGgCommand(menuGui));
         registerCommandSafely("owngg", new OwnGgCommand(ggReplaceManager, ownMessageGui));
         registerCommandSafely("ownbg", new OwnBgCommand(ggReplaceManager, ownMessageGui));
-        registerCommandSafely("addoption", new AddOptionCommand(ownMessageGui, fileManager));
-        registerCommandSafely("renameoption", new RenameOptionCommand(ggReplaceManager, fileManager));
+        registerCommandSafely("ggadmin", new GgAdminCommand(fileManager, ggReplaceManager, ownMessageGui, optionsGui));
         getLogger().info("CustomGgBg has been enabled!");
     }
 

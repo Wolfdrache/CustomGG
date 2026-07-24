@@ -1,18 +1,17 @@
-package com.wolfdrache.customggbg.commands;
+package com.wolfdrache.customggbg.commands.AdminSubCommands;
 
 import java.util.List;
 import java.util.Map;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.TabExecutor;
 
 import com.wolfdrache.customggbg.managers.FileManager;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.model.RenameMode;
 import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
-public class RenameOptionCommand implements TabExecutor {
+public class RenameOptionCommand {
     private final GgReplaceManager ggReplaceManager;
     private final FileManager fileManager;
     private final Map<String, RenameMode> validModes = Map.of(
@@ -27,8 +26,7 @@ public class RenameOptionCommand implements TabExecutor {
         this.fileManager = fileManager;
     }
 
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args){
+    public boolean execute(CommandSender sender, Command command, String label, String[] args){
         if (args.length != 3){
             sendWrongCommandUsage(sender);
             return true;
@@ -47,8 +45,7 @@ public class RenameOptionCommand implements TabExecutor {
         return true;
     }
 
-    @Override
-    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+    public List<String> getTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1){
             return validModes.keySet().stream()
                 .filter(opt -> opt.startsWith(args[0].toLowerCase()))

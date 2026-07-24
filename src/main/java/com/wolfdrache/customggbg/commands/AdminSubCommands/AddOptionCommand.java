@@ -1,4 +1,4 @@
-package com.wolfdrache.customggbg.commands;
+package com.wolfdrache.customggbg.commands.AdminSubCommands;
 
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 import com.wolfdrache.customggbg.managers.FileManager;
@@ -11,10 +11,9 @@ import java.util.Map;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
-public class AddOptionCommand implements TabExecutor {
+public class AddOptionCommand {
 
     private final OwnMessageGui ownMessageGui;
     private final FileManager fileManager;
@@ -30,8 +29,7 @@ public class AddOptionCommand implements TabExecutor {
         this.fileManager = fileManager;
     }
 
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args){
+    public boolean execute(CommandSender sender, Command command, String label, String[] args){
         if (!(sender instanceof Player)){
             sender.sendMessage("This command can only be used by players.");
             return true;
@@ -70,8 +68,7 @@ public class AddOptionCommand implements TabExecutor {
         return true;
     }
 
-    @Override
-    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+    public List<String> getTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         return validModes.keySet().stream()
                 .filter(opt -> opt.startsWith(args[0].toLowerCase()))
                 .toList();
