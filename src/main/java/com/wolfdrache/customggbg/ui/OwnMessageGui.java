@@ -32,13 +32,26 @@ public class OwnMessageGui implements Listener {
     private final Map<UUID, OwnMsgGuiData> pendingGuiData = new HashMap<>();
     private final Set<UUID> colorButtonReopen = new HashSet<>();
 
+    private final ItemStack setFavoriteItemButton;
+
     public OwnMessageGui(GgReplaceManager ggReplaceManager, JavaPlugin plugin, FileManager fileManager) {
         this.ggReplaceManager = ggReplaceManager;
         this.plugin = plugin;
         this.protocolManager = ProtocolLibrary.getProtocolManager();
         this.fileManager = fileManager;
+        this.setFavoriteItemButton = createFavoriteButton();
 
         registerPacketListener();
+    }
+
+    private ItemStack createFavoriteButton() {
+        ItemStack favItem = new ItemStack(Material.EMERALD);
+        ItemMeta favMeta = favItem.getItemMeta();
+        if (favMeta != null){
+            favMeta.setDisplayName("§6Als Favorite setzen");
+            favItem.setItemMeta(favMeta);
+        }
+        return favItem;
     }
 
     public void setEditGui(EditGui editGui) {
@@ -55,6 +68,9 @@ public class OwnMessageGui implements Listener {
     }
 
     private void buildGui(Player player, String initialText, OwnMsgGuiMode mode) {
+        if (mode == OwnMsgGuiMode.GG || mode == OwnMsgGuiMode.BG){
+            player.getInventory().setItem(35, setFavoriteItemButton);
+        }
         new AnvilGUI.Builder()
                 .onClick((slot, snapshot) -> {
 
@@ -67,17 +83,18 @@ public class OwnMessageGui implements Listener {
 
                     if (mode.isAdd) {
                         if(fileManager.addOption(new ReplaceTextModel(text, mode.isGG, mode.isSpecial))) {
-                            player.sendMessage("Added new option: " + colored + "$f to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
+                            player.sendMessage(colored + "§f Als neue Option für " + (mode.isSpecial ? "Special " : "") + (mode.isGG ? "GG" : "BG") + " hinzugefügt.");
+                            restoreInventory(player);
                         } else {
-                            player.sendMessage("Failed to add new option: " + colored + "$f to " + (mode.isSpecial ? "special " : "") + (mode.isGG ? "GG" : "BG"));
+                            player.sendMessage(colored + "§f konnte nicht als neue Option für " + (mode.isSpecial ? "Special" : "") + (mode.isGG ? "GG" : "BG") + " hinzugefügt werden.");
                         }
 
                     } else if (mode.isEdit){
                         data.completedEditRename = true;
                         editGui.open(player, new ReplaceTextModel(text, mode.isGG, mode.isSpecial));
                     } else {
-                        ggReplaceManager.setReplace(player.getUniqueId(), colored, mode.isGG);
-                        player.sendMessage("Set " + (mode.isGG ? "GG" : "BG") + " to: " + colored);
+                        ggReplaceManager.setReplace(player, colored, mode.isGG);
+                        player.sendMessage("Dein " + (mode.isGG ? "GG" : "BG") + " wurde gesetzt auf: " + colored);
                     }
 
                     restoreInventory(player);
@@ -87,7 +104,7 @@ public class OwnMessageGui implements Listener {
                 })
                 .itemOutput(createOutputItem(initialText))
                 .text(initialText)
-                .title("Enter your " + (mode.isGG ? "GG" : "BG") + " text")
+                .title("Gib dein " + (mode.isGG ? "GG" : "BG") + " Text ein")
                 .plugin(plugin)
                 .onClose(state -> {
                     UUID playerId = state.getPlayer().getUniqueId();
@@ -169,6 +186,17 @@ public class OwnMessageGui implements Listener {
 
         ItemStack item = event.getCurrentItem();
         if (item == null || !item.hasItemMeta()) return;
+
+        if (item.equals(setFavoriteItemButton)){
+            OwnMsgGuiData data = pendingGuiData.getOrDefault(id, new OwnMsgGuiData("&a&lGG", OwnMsgGuiMode.GG, new ItemStack[0]));
+            String currentText = data.text;
+            ggReplaceManager.updateFavorites(player, currentText, data.mode.isGG);
+            String colored = ChatColor.translateAlternateColorCodes('&', currentText);
+            player.sendMessage(colored + "§f wurde zu deinen " + (data.mode.isGG ? "GG" : "BG") + "Favoriten hinzugefügt");
+            restoreInventory(player);
+            player.closeInventory();
+            return;
+        }
 
         if (!ColorButtonManager.colorBlockMaterials.contains(item.getType())) return;
 

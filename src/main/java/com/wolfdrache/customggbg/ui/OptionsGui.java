@@ -1,5 +1,6 @@
 package com.wolfdrache.customggbg.ui;
 
+import com.wolfdrache.customggbg.managers.CoinManager;
 import com.wolfdrache.customggbg.managers.FileManager;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.model.OptionGuiData;
@@ -17,6 +18,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
@@ -35,8 +37,8 @@ public class OptionsGui implements Listener {
     private final GgReplaceManager ggReplaceManager;
     private final Map<UUID, OptionGuiData> playerOptions = new HashMap<>();
     private final int maxSize = 54;
-    private final TextComponent ggOptionsTitle = Component.text(ChatColor.translateAlternateColorCodes('&', "&2&lGG Options"));
-    private final TextComponent bgOptionsTitle = Component.text(ChatColor.translateAlternateColorCodes('&', "&4&lBG Options"));
+    private final TextComponent ggOptionsTitle = Component.text(ChatColor.translateAlternateColorCodes('&', "&2&lGG Optionen"));
+    private final TextComponent bgOptionsTitle = Component.text(ChatColor.translateAlternateColorCodes('&', "&4&lBG Optionen"));
 
     private final List<String> defaultGgOptions = List.of(
             "&2&lGGs",
@@ -67,14 +69,16 @@ public class OptionsGui implements Listener {
     private List<String> specialBgOptions;
 
     private final FileManager fileManager;
+    private final CoinManager coinManager;
 
     private final EditGui editGui;
 
     private final NamespacedKey rawOptionKey;
 
-    public OptionsGui(GgReplaceManager ggReplaceManager, FileManager fileManager, EditGui editGui) {
+    public OptionsGui(GgReplaceManager ggReplaceManager, FileManager fileManager, CoinManager coinManager, EditGui editGui) {
         this.ggReplaceManager = ggReplaceManager;
         this.fileManager = fileManager;
+        this.coinManager = coinManager;
         this.editGui = editGui;
         this.rawOptionKey = new NamespacedKey("customggbg", "raw_option");
     }
@@ -103,8 +107,11 @@ public class OptionsGui implements Listener {
     public void open(Player player, OptionGuiMode mode, int page) {
         loadOptionsFromFile();
         boolean specialPermission = player.hasPermission("customggbg.specialoptions");
+        List<String> favorites = new ArrayList<>(ggReplaceManager.getFavorites(player, mode.isGG));
         List<String> options = new ArrayList<>(mode.isGG ? ggOptions : bgOptions);
         if (specialPermission) options.addAll(getCurrentSpecialOptions(mode));
+        favorites.removeAll(options);
+        options.addAll(favorites);
 
         Inventory gui;
         if(options.size() <= maxSize) {
@@ -118,10 +125,10 @@ public class OptionsGui implements Listener {
 
             gui = createAndFillInventory(mode, size, options, player, buildInventoryTitle(mode, page));
             if (page > 1) {
-                gui.setItem(size - 9, createOptionItem("&a&lPrevious Page", Material.ARROW, player, mode));
+                gui.setItem(size - 9, createOptionItem("&a&lVorherige Seite", Material.ARROW, player, mode));
             }
             if (page < maxPages) {
-                gui.setItem(size - 1, createOptionItem("&a&lNext Page", Material.ARROW, player, mode));
+                gui.setItem(size - 1, createOptionItem("&a&lNächste Seite", Material.ARROW, player, mode));
             }
         }
         playerOptions.put(player.getUniqueId(), new OptionGuiData(mode, page, gui));
@@ -130,15 +137,23 @@ public class OptionsGui implements Listener {
 
     private Inventory createAndFillInventory(OptionGuiMode mode, int size, List<String> options, Player player, TextComponent title) {
         Inventory gui = Bukkit.createInventory(null, size, title);
-        boolean hasSpecialPermission = player.hasPermission("customggbg.specialoptions");
         for (int i = 0; i < options.size(); i++) {
-            Material material = Material.PAPER;
-            if (hasSpecialPermission && isOptionSpecial(mode, options.get(i))) material = Material.NAME_TAG;
+            Material material = getMaterial(options.get(i), mode.isGG, player);
 
             gui.setItem(i, createOptionItem(options.get(i), material, player, mode));
         }
 
         return gui;
+    }
+
+    private Material getMaterial(String option, boolean isGG, Player player){
+        List<String> normalOptions = isGG ? ggOptions : bgOptions;
+        List<String> specialOptions = isGG ? specialGgOptions : specialBgOptions;
+
+        boolean hasSpecialPermission = player.hasPermission("customggbg.specialoptions");
+        if (normalOptions.contains(option)) return Material.PAPER;
+        else if (specialOptions.contains(option) && hasSpecialPermission) return Material.NAME_TAG;
+        else return Material.EMERALD;
     }
 
     private TextComponent buildInventoryTitle(OptionGuiMode mode) {
@@ -202,14 +217,53 @@ public class OptionsGui implements Listener {
                 editGui.open(player, new ReplaceTextModel(option, data.mode().isGG, clickedItem.getType() == Material.NAME_TAG));
                 return;
             }
+            
+            List<String> boughtOptions = ggReplaceManager.getBoughtOptions(player, data.mode().isGG);
+            String optionStr = clickedItem.getItemMeta().getPersistentDataContainer().get(rawOptionKey, PersistentDataType.STRING);
+            if (optionStr == null) return;
+            if (!boughtOptions.contains(optionStr) && !player.hasPermission("customggbg.alloptions")) {
+                int price = fileManager.getOptionPrice(isOptionSpecial(data.mode(), optionStr));
+                if (coinManager.hasEnoughCoins(player, price)) {
+                    coinManager.withdrawPlayer(player, price);
+                    ggReplaceManager.addBoughtOption(player, optionStr, data.mode().isGG);
+                    String colored = ChatColor.translateAlternateColorCodes('&', optionStr);
+                    player.sendMessage(Component.text("Du hast die Option gekauft: " + colored));
+                    if (event.getClick() == ClickType.RIGHT){
+                        if(ggReplaceManager.updateFavorites(player, optionStr, data.mode().isGG)){
+                            player.sendMessage(colored + "§f wurde zu Favoriten hinzugefügt!");
+                        }
+                    }
+                    open(player, data.mode(), data.page());
+                } else {
+                    player.sendMessage(Component.text("Du hast nicht genug Coins um diese Option zu kaufen."));
+                }
+                return;
+            }
+
+            if (event.getClick() == ClickType.RIGHT){
+                String option = clickedItem.getItemMeta().getPersistentDataContainer().get(rawOptionKey, PersistentDataType.STRING);
+                if (option == null) return;
+                String coloredOption = ChatColor.translateAlternateColorCodes('&', option);
+                if(ggReplaceManager.updateFavorites(player, option, data.mode().isGG)){
+                    player.sendMessage(coloredOption + "§f wurde zu Favoriten hinzugefügt!");
+                } else {
+                    player.sendMessage(coloredOption + "§f wurde von Favoriten entfernt!");
+                }
+                open(player, data.mode(), data.page());
+                return;
+            }
+
             Component option = clickedItem.getItemMeta().displayName();
-            player.sendMessage(
-                Component.text("Your '")
-                    .append(Component.text((data.mode().isGG ? "gg" : "bg")))
-                    .append(Component.text("' message is now "))
-                    .append(option)
-            );
-            ggReplaceManager.setReplace(playerId, LegacyComponentSerializer.legacyAmpersand().serialize(option), data.mode().isGG);
+            if (ggReplaceManager.setReplace(player, LegacyComponentSerializer.legacyAmpersand().serialize(option), data.mode().isGG)){
+                player.sendMessage(
+                    Component.text("Deine '")
+                        .append(Component.text((data.mode().isGG ? "gg" : "bg")))
+                        .append(Component.text("' Nachricht ist jetzt "))
+                        .append(option)
+                );
+            } else {
+                player.sendMessage("Dein " + (data.mode().isGG ? "gg" : "bg") + " wurde zurückgesetzt");
+            }
             player.closeInventory();
         }
     }
@@ -217,21 +271,46 @@ public class OptionsGui implements Listener {
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent event) {
         Player player = (Player) event.getPlayer();
-        playerOptions.remove(player.getUniqueId());
+        if (playerOptions.containsKey(player.getUniqueId()) && event.getInventory().equals(playerOptions.get(player.getUniqueId()).gui())) {
+            playerOptions.remove(player.getUniqueId());
+        }
     }
 
     private ItemStack createOptionItem(String name, Material material, Player player, OptionGuiMode mode) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            String selectedOption = ggReplaceManager.getReplace(player.getUniqueId(), mode.isGG);
+            String selectedOption = ggReplaceManager.getReplace(player, mode.isGG);
             String strippedSelectedOption = selectedOption == null ? null : ChatColor.stripColor(selectedOption);
+            List<String> favoriteOptions = ggReplaceManager.getFavorites(player, mode.isGG);
+            List<String> strippedFavoriteOptions = favoriteOptions.stream().map(ChatColor::stripColor).toList();
+            List<String> lore = new ArrayList<>();
 
-            if (name != null && name.equals(strippedSelectedOption)) {
-                meta.setLore(List.of(ChatColor.translateAlternateColorCodes('&', "&a&lCurrently Selected")));
+            List<String> boughtOptions = ggReplaceManager.getBoughtOptions(player, mode.isGG);
+            if (boughtOptions.contains(name) || player.hasPermission("customggbg.alloptions")) {
+                lore.add("§a§lGekauft");
+            } else {
+                int price = fileManager.getOptionPrice(isOptionSpecial(mode, name));
+                lore.add("§cPris: " + price + " Coins");
+                if (coinManager.hasEnoughCoins(player, price)) {
+                    lore.add("§7Klicke zum kaufen");
+                } else {
+                    lore.add("§cDu hast nicht genug coins");
+                }
+            }
+
+            if (strippedSelectedOption != null && strippedSelectedOption.equals(ChatColor.stripColor(name))) {
+                lore.add("§a§lAusgewählt");
                 meta.addEnchant(Enchantment.DURABILITY, 1, true);
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
+
+            if (strippedFavoriteOptions.contains(ChatColor.stripColor(name))) {
+                lore.add("§a§lFavorit");
+                meta.addEnchant(Enchantment.DURABILITY, 1, true);
+                meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            }
+            meta.setLore(lore);
             meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', name));
             meta.getPersistentDataContainer().set(rawOptionKey, PersistentDataType.STRING, name);
             item.setItemMeta(meta);

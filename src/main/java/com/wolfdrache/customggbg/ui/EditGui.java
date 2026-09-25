@@ -19,20 +19,20 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import com.wolfdrache.customggbg.managers.FileManager;
+import com.wolfdrache.customggbg.managers.GgReplaceManager;
 import com.wolfdrache.customggbg.model.OwnMsgGuiMode;
 import com.wolfdrache.customggbg.model.ReplaceTextModel;
 
 public class EditGui implements Listener {
 
-    private final FileManager fileManager;
+    private final GgReplaceManager ggReplaceManager;
 
     private final HashMap<UUID, EditGuiData> activeSessions = new HashMap<>();
 
     private final OwnMessageGui ownMessageGui;
 
-    public EditGui(FileManager fileManager, OwnMessageGui ownMessageGui) {
-        this.fileManager = fileManager;
+    public EditGui(GgReplaceManager ggReplaceManager, OwnMessageGui ownMessageGui) {
+        this.ggReplaceManager = ggReplaceManager;
         this.ownMessageGui = ownMessageGui;
     }
 
@@ -55,7 +55,7 @@ public class EditGui implements Listener {
     }
     
     private void open(Player player, EditGuiData data) {
-        Inventory editInventory = Bukkit.createInventory(null, 36, Component.text("§6§lEdit Option"));
+        Inventory editInventory = Bukkit.createInventory(null, 36, Component.text("§6§lBearbeite Option"));
         data.inventory = editInventory;
 
         ItemStack originalTextItem = getModelItem(data.original);
@@ -66,22 +66,22 @@ public class EditGui implements Listener {
         if (data.edited.text.length() > 50) {
             renameItem = new ItemStack(Material.REDSTONE_BLOCK);
             ItemMeta renameMeta = renameItem.getItemMeta();
-            renameMeta.displayName(Component.text("§c§lText Too Long"));
+            renameMeta.displayName(Component.text("§c§lText zu lang"));
             renameMeta.lore(List.of(
-                Component.text("§7The text exceeds the 50 character limit."),
-                Component.text("§7Delete and create new per command.")
+                Component.text("§7Der Text überschreited das 50 Zeichen Limit."),
+                Component.text("§7Benenne es per Command um.")
             ));
             renameItem.setItemMeta(renameMeta);
         } else {
             renameItem = new ItemStack(Material.ANVIL);
             ItemMeta renameMeta = renameItem.getItemMeta();
-            renameMeta.displayName(Component.text("§e§lRename Option"));
+            renameMeta.displayName(Component.text("§e§lOption umbenennen"));
             renameItem.setItemMeta(renameMeta);
         }
 
         ItemStack nameTagIsSpecial = new ItemStack(Material.NAME_TAG);
         ItemMeta nameTagIsSpecialMeta = nameTagIsSpecial.getItemMeta();
-        nameTagIsSpecialMeta.displayName(Component.text("§e§lToggle Special"));
+        nameTagIsSpecialMeta.displayName(Component.text("§e§lIst Special"));
         nameTagIsSpecial.setItemMeta(nameTagIsSpecialMeta);
         ItemStack toggleIsSpecial;
         if (data.edited.isSpecial) {
@@ -90,22 +90,22 @@ public class EditGui implements Listener {
             toggleIsSpecial = new ItemStack(Material.RED_WOOL);
         }
         ItemMeta toggleIsSpecialMeta = toggleIsSpecial.getItemMeta();
-        toggleIsSpecialMeta.displayName(Component.text("§e§lIs Special: " + (data.edited.isSpecial ? "Yes" : "No")));
+        toggleIsSpecialMeta.displayName(Component.text("§e§lIst Special: " + (data.edited.isSpecial ? "Ja" : "Nein")));
         toggleIsSpecial.setItemMeta(toggleIsSpecialMeta);
 
         ItemStack saveItem = new ItemStack(Material.EMERALD);
         ItemMeta saveItemMeta = saveItem.getItemMeta();
-        saveItemMeta.displayName(Component.text("§a§lSave Changes"));
+        saveItemMeta.displayName(Component.text("§a§lÄnderungen speichern"));
         saveItem.setItemMeta(saveItemMeta);
 
         ItemStack cancelItem = new ItemStack(Material.MAGMA_CREAM);
         ItemMeta cancelItemMeta = cancelItem.getItemMeta();
-        cancelItemMeta.displayName(Component.text("§c§lCancel"));
+        cancelItemMeta.displayName(Component.text("§c§lAbbrechen"));
         cancelItem.setItemMeta(cancelItemMeta);
 
         ItemStack deleteItem = new ItemStack(Material.BARRIER);
         ItemMeta deleteItemMeta = deleteItem.getItemMeta();
-        deleteItemMeta.displayName(Component.text("§c§lDelete Option"));
+        deleteItemMeta.displayName(Component.text("§c§lOption löschen"));
         deleteItem.setItemMeta(deleteItemMeta);
 
         /*
@@ -171,14 +171,14 @@ public class EditGui implements Listener {
 
     private void deleteOption(Player player) {
         if (!player.hasPermission("customggbg.deleteoption")) {
-            player.sendMessage("§cYou don't have permission to delete options!");
+            player.sendMessage("§cDu hast keine Berechtigung um Optionen zu löschen!");
             return;
         }
         ReplaceTextModel originalModel = activeSessions.get(player.getUniqueId()).original;
-        if(fileManager.removeOption(originalModel)){
-            player.sendMessage("§aOption: " + ChatColor.translateAlternateColorCodes('&', originalModel.text) + "§a deleted successfully!");
+        if(ggReplaceManager.removeOption(originalModel)){
+            player.sendMessage("§aOption: " + ChatColor.translateAlternateColorCodes('&', originalModel.text) + "§a wurde erfolgreich gelöscht!");
         } else {
-            player.sendMessage("§cFailed to delete option. Please try again.");
+            player.sendMessage("§cDie Option konnte nicht gelöscht werden.");
         }
         player.closeInventory();
         activeSessions.remove(player.getUniqueId());
@@ -202,8 +202,8 @@ public class EditGui implements Listener {
         ItemMeta meta = item.getItemMeta();
         meta.displayName(Component.text(ChatColor.translateAlternateColorCodes('&', model.text)));
         meta.lore(List.of(
-            Component.text("§7Type: §f" + (model.isGg ? "GG" : "BG")),
-            Component.text("§7Special: §f" + (model.isSpecial ? "Yes" : "No"))
+            Component.text("§7Art: §f" + (model.isGg ? "GG" : "BG")),
+            Component.text("§7Special: §f" + (model.isSpecial ? "Ja" : "Nein"))
         ));
         item.setItemMeta(meta);
         return item;
@@ -212,10 +212,10 @@ public class EditGui implements Listener {
     private void saveChanges(Player player) {
         EditGuiData data = activeSessions.get(player.getUniqueId());
 
-        if(fileManager.replaceTextModel(data.original, data.edited)) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&', data.original.text) + "§a has been updated to: §f" + ChatColor.translateAlternateColorCodes('&', data.edited.text));
+        if(ggReplaceManager.replaceTextModel(data.original, data.edited)) {
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', data.original.text) + "§a wurde geupdated zu: §f" + ChatColor.translateAlternateColorCodes('&', data.edited.text));
         } else {
-            player.sendMessage("§cFailed to save changes. Please try again.");
+            player.sendMessage("§cÄnderungen konnten nicht gespeichert werden.");
         }
         player.closeInventory();
         activeSessions.remove(player.getUniqueId());
@@ -235,7 +235,7 @@ public class EditGui implements Listener {
 
         wool.setType(data.edited.isSpecial ? Material.GREEN_WOOL : Material.RED_WOOL);
         ItemMeta toggleIsSpecialMeta = wool.getItemMeta();
-        toggleIsSpecialMeta.displayName(Component.text("§e§lIs Special: " + (data.edited.isSpecial ? "Yes" : "No")));
+        toggleIsSpecialMeta.displayName(Component.text("§e§lIst Special: " + (data.edited.isSpecial ? "Ja" : "Nein")));
         wool.setItemMeta(toggleIsSpecialMeta);
         player.getOpenInventory().setItem(16, wool);
         player.getOpenInventory().setItem(5, getModelItem(data.edited));
