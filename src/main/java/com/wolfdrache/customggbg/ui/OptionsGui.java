@@ -224,13 +224,14 @@ public class OptionsGui implements Listener {
             if (!boughtOptions.contains(optionStr) && !player.hasPermission("customggbg.alloptions")) {
                 int price = fileManager.getOptionPrice(isOptionSpecial(data.mode(), optionStr));
                 if (coinManager.hasEnoughCoins(player, price)) {
-                    coinManager.withdrawPlayer(player, price);
-                    ggReplaceManager.addBoughtOption(player, optionStr, data.mode().isGG);
-                    String colored = ChatColor.translateAlternateColorCodes('&', optionStr);
-                    player.sendMessage(Component.text("Du hast die Option gekauft: " + colored));
-                    if (event.getClick() == ClickType.RIGHT){
-                        if(ggReplaceManager.updateFavorites(player, optionStr, data.mode().isGG)){
-                            player.sendMessage(colored + "§f wurde zu Favoriten hinzugefügt!");
+                    if (coinManager.withdrawPlayer(player, price)) {
+                        ggReplaceManager.addBoughtOption(player, optionStr, data.mode().isGG);
+                        String colored = ChatColor.translateAlternateColorCodes('&', optionStr);
+                        player.sendMessage(Component.text("Du hast die Option gekauft: " + colored));
+                        if (event.getClick() == ClickType.RIGHT) {
+                            if (ggReplaceManager.updateFavorites(player, optionStr, data.mode().isGG)) {
+                                player.sendMessage(colored + "§f wurde zu Favoriten hinzugefügt!");
+                            }
                         }
                     }
                     open(player, data.mode(), data.page());

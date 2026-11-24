@@ -14,8 +14,7 @@ import com.wolfdrache.customggbg.ui.EditGui;
 import com.wolfdrache.customggbg.ui.MenuGui;
 import com.wolfdrache.customggbg.ui.OptionsGui;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
-
-import net.milkbowl.vault.economy.Economy;
+import com.wolfdrache.serverapi.coins.CoinService;
 
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
@@ -24,7 +23,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class CustomGgBg extends JavaPlugin {
 
-    private Economy economy;
+    private CoinService coinService;
 
     private GgReplaceManager ggReplaceManager;
     private FileManager fileManager;
@@ -36,11 +35,8 @@ public final class CustomGgBg extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        if (!setupEconomy()) {
-            getLogger().severe("Vault not found! Disabling plugin.");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
+
+        this.coinService = setupService(CoinService.class);
 
         saveDefaultConfig();
         saveResource("ggOptions.yml", false);
@@ -48,7 +44,7 @@ public final class CustomGgBg extends JavaPlugin {
         saveResource("boughtOptions.yml", false);
 
         this.fileManager = new FileManager(this);
-        this.coinManager = new CoinManager(economy);
+        this.coinManager = new CoinManager(coinService);
         this.ggReplaceManager = new GgReplaceManager(fileManager);
         this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this, fileManager);
         this.editGui = new EditGui(ggReplaceManager, ownMessageGui);
@@ -85,17 +81,14 @@ public final class CustomGgBg extends JavaPlugin {
         pluginCommand.setTabCompleter(executor);
     }
 
-    private boolean setupEconomy() {
-        if (getServer().getPluginManager().getPlugin("Vault") == null) {
-            return false;
-        }
+    private <T> T setupService(Class<T> serviceClass) {
+        RegisteredServiceProvider<T> rsp =
+                getServer().getServicesManager().getRegistration(serviceClass);
 
-        RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
         if (rsp == null) {
-            return false;
+            return null;
         }
 
-        economy = rsp.getProvider();
-        return economy != null;
+        return rsp.getProvider();
     }
 }
