@@ -76,18 +76,38 @@ The plugin shades AnvilGUI into the final jar, so only ProtocolLib is required a
 
 ## Build
 
-Run from the project root:
+Build all modules from the project root:
 
 ```bash
 mvn -B verify
 ```
 
-The packaged jar is written to `target/`.
+The installable plugin jar is written to `customgg-plugin/target/`. The standalone
+API jar is written to `customgg-api/target/`.
+
+## API
+
+CustomGG exposes `CustomGgService` through Bukkit's services manager, matching
+the Party plugin's API structure. Add `customgg-api` to another plugin as a
+provided dependency, then resolve the service:
+
+```java
+CustomGgService customGg = getServer()
+        .getServicesManager()
+        .load(CustomGgService.class);
+
+if (customGg != null) {
+    String message = customGg.getReplacement(player, true);
+}
+```
+
+The service supports reading and updating selected replacements, favorites, and
+bought options for the player's GG (`true`) or BG (`false`) message.
 
 ## Installation
 
 1. Build the plugin with Maven.
-2. Copy the generated jar from `target/` into your server's `plugins/` folder.
+2. Copy the generated jar from `customgg-plugin/target/` into your server's `plugins/` folder.
 3. Install ProtocolLib on the same server.
 4. Start or restart the server.
 
