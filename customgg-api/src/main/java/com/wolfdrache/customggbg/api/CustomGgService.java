@@ -16,4 +16,5 @@ public interface CustomGgService {
     List<ItemStack> getAvailableOptionsItems(Player player, boolean isGg);
     boolean addBoughtOption(Player player, String option, boolean isGg);
     int getPriceForOption(String option, boolean isGg);
+    String getOptionFromItem(ItemStack item);
 }

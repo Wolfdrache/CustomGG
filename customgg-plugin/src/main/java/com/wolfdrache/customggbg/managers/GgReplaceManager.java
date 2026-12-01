@@ -7,14 +7,18 @@ import java.util.Map;
 
 import com.wolfdrache.helper.Helper;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 
 import com.wolfdrache.customggbg.model.PlayerReplaceModel;
 import com.wolfdrache.customggbg.model.ReplaceTextModel;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 
 public class GgReplaceManager {
     private final FileManager fileManager;
+    private final NamespacedKey ggReplaceOption = new NamespacedKey("customggbg", "gg_replace_option");
 
     private final Map<Player, PlayerReplaceModel> playerReplaceModels = new HashMap<>();
 
@@ -175,34 +179,55 @@ public class GgReplaceManager {
         List<String> specialOptions = fileManager.loadSpecialOptions(isGg);
         PlayerReplaceModel model = playerReplaceModels.get(player);
         for (String option : availableOptions) {
-            List<String> lore = new ArrayList<>();
-            lore.add("");
             Material material;
             if (isGg ? model.favoriteGgs.contains(option) : model.favoriteBgs.contains(option)) material = Material.ECHO_SHARD;
             else if (specialOptions.contains(option)) material = Material.NAME_TAG;
             else material = Material.PAPER;
-            if (isOptionAvailable(player, option, isGg)) {
-                boolean selected = false;
-                if (isGg ? model.favoriteGgs.contains(option) : model.favoriteBgs.contains(option)) {
-                    lore.add("§6⭐");
-                    selected = true;
-                }
-                if (isGg ? model.ggReplace != null && model.ggReplace.equals(option) : model.bgReplace != null && model.bgReplace.equals(option)) {
-                    lore.add("§aAusgewählt");
-                    selected = true;
-                }
-                if (!selected) {
-                    lore.add("§7Klicke um auszuwählen");
-                }
-                items.add (Helper.createItemWithLore(material, option, lore.toArray(new String[0])));
-            } else {
-                int price = getPrice(option, isGg);
-                lore.add("§7Klicke um zu kaufen");
-                lore.add("§ePreis: " + price);
-                items.add (Helper.createItemWithLore(material, option, lore.toArray(new String[0])));
-            }
+
+            items.add(createGGItem(material, option, isGg, player, model));
         }
         return items;
+    }
+
+    private ItemStack createGGItem(Material material, String option, boolean isGg, Player player, PlayerReplaceModel model) {
+        List<String> lore = new ArrayList<>();
+        lore.add("");
+        if (isOptionAvailable(player, option, isGg)) {
+            boolean selected = false;
+            if (isGg ? model.favoriteGgs.contains(option) : model.favoriteBgs.contains(option)) {
+                lore.add("§6⭐");
+                selected = true;
+            }
+            if (isGg ? model.ggReplace != null && model.ggReplace.equals(option) : model.bgReplace != null && model.bgReplace.equals(option)) {
+                lore.add("§aAusgewählt");
+                selected = true;
+            }
+            if (!selected) {
+                lore.add("§7Klicke um auszuwählen");
+            }
+        } else {
+            int price = getPrice(option, isGg);
+            lore.add("§7Klicke um zu kaufen");
+            lore.add("§ePreis: " + price);
+        }
+        ItemStack item = Helper.createItemWithLore(material, option.replace("&", "§"), lore.toArray(new String[0]));
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.getPersistentDataContainer().set(ggReplaceOption, PersistentDataType.STRING, option);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    public String getOptionFromItem(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return null;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return null;
+        }
+        return meta.getPersistentDataContainer().get(ggReplaceOption, PersistentDataType.STRING);
     }
 
     public int getPrice(String option, boolean isGg) {

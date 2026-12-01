@@ -64,4 +64,9 @@ public class CustomGgServiceImpl implements CustomGgService {
     public int getPriceForOption(String option, boolean isGg) {
         return ggReplaceManager.getPrice(option, isGg);
     }
+
+    @Override
+    public String getOptionFromItem(ItemStack item) {
+        return ggReplaceManager.getOptionFromItem(item);
+    }
 }
