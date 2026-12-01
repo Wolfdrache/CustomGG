@@ -1,13 +1,17 @@
 package com.wolfdrache.customggbg.managers;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.wolfdrache.helper.Helper;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 import com.wolfdrache.customggbg.model.PlayerReplaceModel;
 import com.wolfdrache.customggbg.model.ReplaceTextModel;
+import org.bukkit.inventory.ItemStack;
 
 public class GgReplaceManager {
     private final FileManager fileManager;
@@ -41,17 +45,6 @@ public class GgReplaceManager {
             model.bgReplace = replaceText;
             return true;
         }
-    }
-
-    public String getSelectedReplace(Player player, boolean isGg) {
-        PlayerReplaceModel model = playerReplaceModels.get(player);
-        if (model != null) {
-            String replace = isGg ? model.ggReplace : model.bgReplace;
-            if (replace != null && !replace.isEmpty()) {
-                return replace;
-            }
-        }
-        return null;
     }
 
     public String getReplace(Player player, boolean isGg) {
@@ -133,19 +126,86 @@ public class GgReplaceManager {
         return fileManager.replaceTextModel(original, edited);
     }
 
-    public void addBoughtOption(Player player, String optionStr, boolean isGG) {
+    public boolean addBoughtOption(Player player, String optionStr, boolean isGG) {
         PlayerReplaceModel model = playerReplaceModels.get(player);
+        if (isGG ? model.boughtGgs.contains(optionStr) : model.boughtBgs.contains(optionStr)) {
+            return false; // Option already bought
+        }
         if (isGG){
             model.boughtGgs.add(optionStr);
         } else {
             model.boughtBgs.add(optionStr);
         }
         fileManager.saveBoughtFile(player.getUniqueId(), model);
+        return true;
     }
 
     public void leavePlayer(Player player) {
         PlayerReplaceModel model = playerReplaceModels.get(player);
         fileManager.saveBoughtFile(player.getUniqueId(), model);
         playerReplaceModels.remove(player);
+    }
+
+    public List<String> getAvailableOptions(Player player, boolean isGg) {
+        List<String> allOptions = fileManager.loadOptions(isGg);
+        if (player.hasPermission("customggbg.specialoptions")) {
+            allOptions.addAll(fileManager.loadSpecialOptions(isGg));
+        }
+        List<String> favorites = getFavorites(player, isGg);
+        favorites.removeAll(allOptions);
+        allOptions.addAll(favorites);
+        return allOptions;
+    }
+
+    public boolean isOptionAvailable(Player player, String option, boolean isGg) {
+        if (player.hasPermission("customggbg.allOptions")) {
+            return true;
+        }
+        PlayerReplaceModel model = playerReplaceModels.get(player);
+        if (model != null) {
+            return isGg ? (model.boughtGgs.contains(option) || model.favoriteGgs.contains(option) || model.ggReplace != null && model.ggReplace.equals(option))
+                    : (model.boughtBgs.contains(option) || model.favoriteBgs.contains(option) || model.bgReplace != null && model.bgReplace.equals(option));
+        }
+        return false;
+    }
+
+    public List<ItemStack> getAvailableOptionsItems(Player player, boolean isGg) {
+        List<String> availableOptions = getAvailableOptions(player, isGg);
+        List<ItemStack> items = new ArrayList<>();
+        List<String> specialOptions = fileManager.loadSpecialOptions(isGg);
+        PlayerReplaceModel model = playerReplaceModels.get(player);
+        for (String option : availableOptions) {
+            List<String> lore = new ArrayList<>();
+            lore.add("");
+            Material material;
+            if (isGg ? model.favoriteGgs.contains(option) : model.favoriteBgs.contains(option)) material = Material.ECHO_SHARD;
+            else if (specialOptions.contains(option)) material = Material.NAME_TAG;
+            else material = Material.PAPER;
+            if (isOptionAvailable(player, option, isGg)) {
+                boolean selected = false;
+                if (isGg ? model.favoriteGgs.contains(option) : model.favoriteBgs.contains(option)) {
+                    lore.add("§6⭐");
+                    selected = true;
+                }
+                if (isGg ? model.ggReplace != null && model.ggReplace.equals(option) : model.bgReplace != null && model.bgReplace.equals(option)) {
+                    lore.add("§aAusgewählt");
+                    selected = true;
+                }
+                if (!selected) {
+                    lore.add("§7Klicke um auszuwählen");
+                }
+                items.add (Helper.createItemWithLore(material, option, lore.toArray(new String[0])));
+            } else {
+                int price = getPrice(option, isGg);
+                lore.add("§7Klicke um zu kaufen");
+                lore.add("§ePreis: " + price);
+                items.add (Helper.createItemWithLore(material, option, lore.toArray(new String[0])));
+            }
+        }
+        return items;
+    }
+
+    public int getPrice(String option, boolean isGg) {
+        return fileManager.getOptionPrice(fileManager.loadSpecialOptions(isGg).contains(option));
     }
 }

@@ -154,7 +154,8 @@ public class MenuGui implements Listener {
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (!playerInventories.containsKey(player)) return;
-        if (!event.getClickedInventory().equals(playerInventories.get(player))) return;
+        Inventory clickedInventory = event.getClickedInventory();
+        if (clickedInventory != null && !clickedInventory.equals(playerInventories.get(player))) return;
         event.setCancelled(true);
         ItemStack clickedItem = event.getCurrentItem();
         if (clickedItem == null) return;
