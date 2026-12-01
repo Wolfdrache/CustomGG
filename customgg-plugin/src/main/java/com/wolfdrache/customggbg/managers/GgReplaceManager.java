@@ -155,7 +155,7 @@ public class GgReplaceManager {
         if (player.hasPermission("customggbg.specialoptions")) {
             allOptions.addAll(fileManager.loadSpecialOptions(isGg));
         }
-        List<String> favorites = getFavorites(player, isGg);
+        List<String> favorites = new ArrayList<>(getFavorites(player, isGg));
         favorites.removeAll(allOptions);
         allOptions.addAll(favorites);
         return allOptions;
@@ -180,8 +180,13 @@ public class GgReplaceManager {
         PlayerReplaceModel model = playerReplaceModels.get(player);
         for (String option : availableOptions) {
             Material material;
-            if (isGg ? model.favoriteGgs.contains(option) : model.favoriteBgs.contains(option)) material = Material.ECHO_SHARD;
-            else if (specialOptions.contains(option)) material = Material.NAME_TAG;
+            if (isGg ? model.ggReplace != null && model.ggReplace.equals(option) : model.bgReplace != null && model.bgReplace.equals(option)) material = Material.ECHO_SHARD;
+            else if (isGg ? model.favoriteGgs.contains(option) : model.favoriteBgs.contains(option)) material = Material.AMETHYST_SHARD;
+            else if (specialOptions.contains(option)) {
+                if (isOptionAvailable(player, option, isGg)) material = Material.NAME_TAG;
+                else material = Material.FILLED_MAP;
+            }
+            else if (isOptionAvailable(player, option, isGg)) material = Material.CREEPER_BANNER_PATTERN;
             else material = Material.PAPER;
 
             items.add(createGGItem(material, option, isGg, player, model));
