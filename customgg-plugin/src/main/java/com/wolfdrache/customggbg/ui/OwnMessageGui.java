@@ -50,11 +50,18 @@ public class OwnMessageGui implements Listener {
     }
 
     public void open(Player player, String initialText, OwnMsgGuiMode mode) {
-        pendingGuiData.put(player.getUniqueId(), new OwnMsgGuiData(initialText, mode, player.getInventory().getContents().clone()));
+        UUID id = player.getUniqueId();
+        OwnMsgGuiData existing = pendingGuiData.get(id);
+
+        // Keep original inventory snapshot across GUI reopen cycles
+        ItemStack[] originalInventory = (existing != null && existing.inventoryItems != null)
+                ? existing.inventoryItems
+                : player.getInventory().getContents().clone();
+
+        pendingGuiData.put(id, new OwnMsgGuiData(initialText, mode, originalInventory));
         player.getInventory().clear();
 
         ColorButtonManager.giveColorBlocks(player);
-
         buildGui(player, initialText, mode);
     }
 

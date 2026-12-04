@@ -158,6 +158,14 @@ public class GgReplaceManager {
         List<String> favorites = new ArrayList<>(getFavorites(player, isGg));
         favorites.removeAll(allOptions);
         allOptions.addAll(favorites);
+        PlayerReplaceModel model = playerReplaceModels.get(player);
+        if (model != null) {
+            if (isGg && model.ggReplace != null && !allOptions.contains(model.ggReplace)) {
+                allOptions.add(model.ggReplace);
+            } else if (!isGg && model.bgReplace != null && !allOptions.contains(model.bgReplace)) {
+                allOptions.add(model.bgReplace);
+            }
+        }
         return allOptions;
     }
 
