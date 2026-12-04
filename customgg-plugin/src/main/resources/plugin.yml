@@ -4,7 +4,7 @@ main: com.wolfdrache.customggbg.CustomGgBg
 api-version: 1.19
 description: A Minecraft 1.19.3 Paper plugin
 author: Wolfdrache
-depend: [ProtocolLib]
+depend: [ProtocolLib, Party]
 commands:
   owngg:
     description: Sets a custom text to replace the default "gg" message
@@ -18,10 +18,6 @@ commands:
     aliases: [bg]
     description: Opens a GUI to set custom gg/bg/specialGg/specialBg messages and edit existing gg/bg options (or specialGg/specialBg options if the player has permission)
     usage: /gg
-  ggadmin:
-    description: Admin command with addoption, renameoption and editoption subcommands
-    usage: /ggadmin <addoption|renameoption|editoption> [...]
-    permission: customggbg.admin
 
 permissions:
   customggbg.ownggbg:
@@ -63,7 +59,3 @@ permissions:
     default: false
     children:
       customggbg.editoption: true
-  
-  customggbg.admin:
-    description: Allows players to use the /ggadmin command with addoption, renameoption and editoption subcommands
-    default: false

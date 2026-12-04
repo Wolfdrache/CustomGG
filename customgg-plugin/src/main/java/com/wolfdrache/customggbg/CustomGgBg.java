@@ -17,7 +17,7 @@ import com.wolfdrache.customggbg.ui.OptionsGui;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 import com.wolfdrache.customggbg.service.CustomGgServiceImpl;
 import com.wolfdrache.serverapi.coins.CoinService;
-
+import com.wolfdrache.serverapi.gamemodes.GameService;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
@@ -28,6 +28,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class CustomGgBg extends JavaPlugin {
 
     private CoinService coinService;
+    private GameService gameService;
     private CustomGgService customGgService;
 
     private GgReplaceManager ggReplaceManager;
@@ -42,6 +43,7 @@ public final class CustomGgBg extends JavaPlugin {
     public void onEnable() {
 
         this.coinService = setupService(CoinService.class);
+        this.gameService = setupService(GameService.class);
 
         saveDefaultConfig();
         saveResource("ggOptions.yml", false);
@@ -71,7 +73,8 @@ public final class CustomGgBg extends JavaPlugin {
         registerCommandSafely("gg", new CustomGgCommand(menuGui));
         registerCommandSafely("owngg", new OwnGgCommand(ggReplaceManager, ownMessageGui));
         registerCommandSafely("ownbg", new OwnBgCommand(ggReplaceManager, ownMessageGui));
-        registerCommandSafely("ggadmin", new GgAdminCommand(fileManager, ggReplaceManager, ownMessageGui, optionsGui));
+        GgAdminCommand ggAdminCommand = new GgAdminCommand(fileManager, ggReplaceManager, ownMessageGui, optionsGui);
+        gameService.registerCommand(this, GameService.CommandType.ADMIN, ggAdminCommand);
         getLogger().info("CustomGgBg has been enabled!");
     }
 
