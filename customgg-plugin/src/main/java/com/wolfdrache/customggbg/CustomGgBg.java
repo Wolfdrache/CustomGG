@@ -51,15 +51,15 @@ public final class CustomGgBg extends JavaPlugin {
         this.fileManager = new FileManager(this);
         this.coinManager = new CoinManager(coinService);
         this.ggReplaceManager = new GgReplaceManager(fileManager);
-        
-        this.customGgService = new CustomGgServiceImpl(ggReplaceManager);
-        Bukkit.getServicesManager().register(CustomGgService.class, customGgService, this, ServicePriority.Normal);
 
         this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this, fileManager);
         this.editGui = new EditGui(ggReplaceManager, ownMessageGui);
         this.optionsGui = new OptionsGui(ggReplaceManager, fileManager, coinManager, editGui);
         this.menuGui = new MenuGui(optionsGui, ownMessageGui);
         ownMessageGui.setEditGui(editGui);
+
+        this.customGgService = new CustomGgServiceImpl(ggReplaceManager, ownMessageGui);
+        Bukkit.getServicesManager().register(CustomGgService.class, customGgService, this, ServicePriority.Normal);
 
         getServer().getPluginManager().registerEvents(new MsgListener(ggReplaceManager), this);
         getServer().getPluginManager().registerEvents(new ConnectionListener(ggReplaceManager), this);

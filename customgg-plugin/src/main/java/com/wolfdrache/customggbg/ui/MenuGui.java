@@ -3,6 +3,7 @@ package com.wolfdrache.customggbg.ui;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.wolfdrache.helper.Helper;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -36,7 +37,6 @@ public class MenuGui implements Listener {
     private final ItemStack addNewSpecialGGOption;
     private final ItemStack addNewSpecialBGOption;
     private final ItemStack fillerItem;
-    private final String menuTitle = "CustomGG - Main Menu";
 
     private final Map<MenuMode, Inventory> menuInventories = new HashMap<>();
 
@@ -199,7 +199,8 @@ public class MenuGui implements Listener {
 
     private Inventory createInventoryByMode(MenuMode mode) {
         int size = (mode == MenuMode.Non)? 27 : 36;
-        Inventory inventory = Bukkit.createInventory(null, size, menuTitle);
+        String menuTitle = "CustomGG - Main Menu";
+        Inventory inventory = Bukkit.createInventory(null, size, Helper.createComponent(menuTitle));
         switch (mode) {
             case All:
                 /*

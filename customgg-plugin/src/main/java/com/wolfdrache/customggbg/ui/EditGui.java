@@ -37,8 +37,7 @@ public class EditGui implements Listener {
     }
 
     public void removeSession(UUID playerId) {
-        if(activeSessions.containsKey(playerId))
-            activeSessions.remove(playerId);
+        activeSessions.remove(playerId);
     }
 
     public void open(Player player, ReplaceTextModel model) {

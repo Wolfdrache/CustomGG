@@ -4,15 +4,18 @@ import java.util.List;
 
 import com.wolfdrache.customggbg.api.CustomGgService;
 import com.wolfdrache.customggbg.managers.GgReplaceManager;
-
+import com.wolfdrache.customggbg.model.OwnMsgGuiMode;
+import com.wolfdrache.customggbg.ui.OwnMessageGui;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public class CustomGgServiceImpl implements CustomGgService {
     private final GgReplaceManager ggReplaceManager;
+    private final OwnMessageGui ownMessageGui;
 
-    public CustomGgServiceImpl(GgReplaceManager ggReplaceManager) {
+    public CustomGgServiceImpl(GgReplaceManager ggReplaceManager, OwnMessageGui ownMessageGui) {
         this.ggReplaceManager = ggReplaceManager;
+        this.ownMessageGui = ownMessageGui;
     }
 
     @Override
@@ -68,5 +71,19 @@ public class CustomGgServiceImpl implements CustomGgService {
     @Override
     public String getOptionFromItem(ItemStack item) {
         return ggReplaceManager.getOptionFromItem(item);
+    }
+
+    @Override
+    public void openOwnOptionsGui(Player player, boolean isGg) {
+        if (isGg) {
+            ownMessageGui.open(player, "&a&lGG", OwnMsgGuiMode.GG);
+        } else {
+            ownMessageGui.open(player, "&b&lBG", OwnMsgGuiMode.BG);
+        }
+    }
+
+    @Override
+    public boolean hasOwnOptionPermission(Player player) {
+        return player.hasPermission("customggbg.ownggbg");
     }
 }

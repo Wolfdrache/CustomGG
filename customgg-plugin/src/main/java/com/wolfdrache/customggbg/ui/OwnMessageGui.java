@@ -3,6 +3,7 @@ package com.wolfdrache.customggbg.ui;
 import com.comphenix.protocol.*;
 import com.comphenix.protocol.events.*;
 import com.wolfdrache.customggbg.model.OwnMsgGuiData;
+import com.wolfdrache.helper.Helper;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.wesjd.anvilgui.AnvilGUI;
@@ -39,19 +40,9 @@ public class OwnMessageGui implements Listener {
         this.plugin = plugin;
         this.protocolManager = ProtocolLibrary.getProtocolManager();
         this.fileManager = fileManager;
-        this.setFavoriteItemButton = createFavoriteButton();
+        this.setFavoriteItemButton = Helper.createNamedItem(Material.EMERALD, "§6Als Favorite setzen");
 
         registerPacketListener();
-    }
-
-    private ItemStack createFavoriteButton() {
-        ItemStack favItem = new ItemStack(Material.EMERALD);
-        ItemMeta favMeta = favItem.getItemMeta();
-        if (favMeta != null){
-            favMeta.setDisplayName("§6Als Favorite setzen");
-            favItem.setItemMeta(favMeta);
-        }
-        return favItem;
     }
 
     public void setEditGui(EditGui editGui) {
