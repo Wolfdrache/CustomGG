@@ -1,8 +1,8 @@
 name: CustomGgBg
 version: '${project.version}'
 main: com.wolfdrache.customggbg.CustomGgBg
-api-version: 1.19
-description: A Minecraft 1.19.3 Paper plugin
+api-version: 26.3
+description: A Minecraft 26.3 Paper plugin
 author: Wolfdrache
 depend: [ProtocolLib, Party]
 commands:

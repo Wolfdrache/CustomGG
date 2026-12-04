@@ -1,15 +1,14 @@
 package com.wolfdrache.customggbg.model;
 
 import org.bukkit.inventory.Inventory;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class EditGuiData {
-    @Nonnull
+    @NotNull
     public ReplaceTextModel original;
 
-    @Nonnull
+    @NotNull
     public ReplaceTextModel edited;
 
     @Nullable

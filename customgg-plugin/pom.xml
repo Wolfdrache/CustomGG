@@ -15,10 +15,10 @@
     <packaging>jar</packaging>
 
     <name>CustomGG Plugin</name>
-    <description>A Minecraft 1.19.3 Paper plugin with custom GG/BG messages</description>
+    <description>A Minecraft 26.3 Paper plugin with custom GG/BG messages</description>
 
     <properties>
-        <shade.version>3.5.0</shade.version>
+        <shade.version>3.6.2</shade.version>
     </properties>
 
     <repositories>
@@ -49,13 +49,13 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.19.3-R0.1-SNAPSHOT</version>
+            <version>26.3.build.273-stable</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>net.wesjd</groupId>
             <artifactId>anvilgui</artifactId>
-            <version>1.10.11-SNAPSHOT</version>
+            <version>1.10.13-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
