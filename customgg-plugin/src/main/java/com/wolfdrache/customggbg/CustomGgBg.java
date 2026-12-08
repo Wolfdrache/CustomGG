@@ -74,7 +74,7 @@ public final class CustomGgBg extends JavaPlugin {
         registerCommandSafely("owngg", new OwnGgCommand(ggReplaceManager, ownMessageGui));
         registerCommandSafely("ownbg", new OwnBgCommand(ggReplaceManager, ownMessageGui));
         GgAdminCommand ggAdminCommand = new GgAdminCommand(fileManager, ggReplaceManager, ownMessageGui, optionsGui);
-        gameService.registerCommand(this, GameService.CommandType.ADMIN, ggAdminCommand);
+        gameService.registerCommand(this, GameService.CommandType.ADMIN, ggAdminCommand, Bukkit.getPluginManager().getPermission("customggbg.admin"));
         getLogger().info("CustomGgBg has been enabled!");
     }
 

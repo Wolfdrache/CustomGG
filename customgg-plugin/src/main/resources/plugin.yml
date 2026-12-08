@@ -20,6 +20,9 @@ commands:
     usage: /gg
 
 permissions:
+  customggbg.admin:
+    description: Allows players to access admin commands
+    default: false
   customggbg.ownggbg:
     description: Allows players to set their own custom gg and bg messages
     default: false
