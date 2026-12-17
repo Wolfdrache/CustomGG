@@ -16,7 +16,9 @@ import com.wolfdrache.customggbg.ui.MenuGui;
 import com.wolfdrache.customggbg.ui.OptionsGui;
 import com.wolfdrache.customggbg.ui.OwnMessageGui;
 import com.wolfdrache.customggbg.service.CustomGgServiceImpl;
+import com.wolfdrache.serverapi.ApiService;
 import com.wolfdrache.serverapi.coins.CoinService;
+import com.wolfdrache.serverapi.gamemodes.GameCmdCategory;
 import com.wolfdrache.serverapi.gamemodes.GameService;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
@@ -27,8 +29,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class CustomGgBg extends JavaPlugin {
 
-    private CoinService coinService;
-    private GameService gameService;
     private CustomGgService customGgService;
 
     private GgReplaceManager ggReplaceManager;
@@ -42,16 +42,13 @@ public final class CustomGgBg extends JavaPlugin {
     @Override
     public void onEnable() {
 
-        this.coinService = setupService(CoinService.class);
-        this.gameService = setupService(GameService.class);
-
         saveDefaultConfig();
         saveResource("ggOptions.yml", false);
         saveResource("specialOptions.yml", false);
         saveResource("boughtOptions.yml", false);
 
         this.fileManager = new FileManager(this);
-        this.coinManager = new CoinManager(coinService);
+        this.coinManager = new CoinManager();
         this.ggReplaceManager = new GgReplaceManager(fileManager);
 
         this.ownMessageGui = new OwnMessageGui(ggReplaceManager, this, fileManager);
@@ -74,7 +71,10 @@ public final class CustomGgBg extends JavaPlugin {
         registerCommandSafely("owngg", new OwnGgCommand(ggReplaceManager, ownMessageGui));
         registerCommandSafely("ownbg", new OwnBgCommand(ggReplaceManager, ownMessageGui));
         GgAdminCommand ggAdminCommand = new GgAdminCommand(fileManager, ggReplaceManager, ownMessageGui, optionsGui);
-        gameService.registerCommand(this, GameService.CommandType.ADMIN, ggAdminCommand, Bukkit.getPluginManager().getPermission("customggbg.admin"));
+
+        GameService gameService = ApiService.getGameService();
+        GameCmdCategory category = gameService.registerCommandCategory("CustomGG", this);
+        gameService.registerCommand(category, GameService.CommandType.ADMIN, ggAdminCommand, Bukkit.getPluginManager().getPermission("customggbg.admin"));
         getLogger().info("CustomGgBg has been enabled!");
     }
 
@@ -94,16 +94,5 @@ public final class CustomGgBg extends JavaPlugin {
         }
         pluginCommand.setExecutor(executor);
         pluginCommand.setTabCompleter(executor);
-    }
-
-    private <T> T setupService(Class<T> serviceClass) {
-        RegisteredServiceProvider<T> rsp =
-                getServer().getServicesManager().getRegistration(serviceClass);
-
-        if (rsp == null) {
-            return null;
-        }
-
-        return rsp.getProvider();
     }
 }
